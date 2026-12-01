@@ -1,0 +1,685 @@
+<!doctype html><html lang="ru"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Формулы в кружках</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+/* Layout: one column of graph-paper "notebook"; header, then a single task card that walks through 3 steps */
+:root {
+  --paper: #f7f9fc;
+  --grid: #dfe6f1;
+  --card: #ffffff;
+  --line: #d3dcea;
+  --ink: #1d3474;
+  --ink-soft: #5b6a8f;
+  --green: #5fae32;
+  --green-bg: #eef7e7;
+  --pink: #e48585;
+  --pink-bg: #fcefef;
+  --ok: #2f8a4c;
+  --err: #c0392b;
+  --err-bg: #fdf0ee;
+  --hint-bg: #fff8e1;
+  --hint-line: #e9c96a;
+  --f-hand: "Caveat", "Comic Sans MS", cursive;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121827; --grid: #1d2538; --card: #182033; --line: #2a3550;
+    --ink: #cfdbff; --ink-soft: #8d9cc2; --green: #8fd162; --green-bg: #1c2b1f;
+    --pink: #f2a2a2; --pink-bg: #2f1f25; --ok: #6fd08f; --err: #ff8a7a; --err-bg: #3a1f1f;
+    --hint-bg: #2c2717; --hint-line: #8a7433; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121827; --grid: #1d2538; --card: #182033; --line: #2a3550;
+  --ink: #cfdbff; --ink-soft: #8d9cc2; --green: #8fd162; --green-bg: #1c2b1f;
+  --pink: #f2a2a2; --pink-bg: #2f1f25; --ok: #6fd08f; --err: #ff8a7a; --err-bg: #3a1f1f;
+  --hint-bg: #2c2717; --hint-line: #8a7433; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.home { align-self: flex-start; font-weight: 700; color: var(--ink-soft); text-decoration: none; padding: 6px 0; }
+.home:hover { color: var(--ink); }
+header { display: flex; flex-direction: column; gap: 4px; }
+h1 { font-family: var(--f-hand); font-weight: 700; font-size: clamp(36px, 8vw, 48px); line-height: 1; margin: 0; text-wrap: balance; }
+h1 .g { color: var(--green); } h1 .p { color: var(--pink); }
+.sub { color: var(--ink-soft); margin: 0; }
+
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.own { display: flex; flex-direction: column; gap: 6px; }
+.own label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.ownrow { display: flex; gap: 8px; }
+.ownrow input { flex: 1; min-width: 0; font: inherit; font-size: 17px; font-weight: 600; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 12px; }
+.ownrow input:focus { outline: 0; border-color: var(--ink); }
+.ownbtn { padding: 9px 16px; font-size: 15px; }
+.ownmsg { font-size: 15px; color: var(--err); background: var(--err-bg); border-radius: 8px; padding: 8px 12px; }
+.seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button {
+  font: inherit; font-weight: 700; font-size: 14px; color: var(--ink-soft); background: none; border: 0;
+  padding: 6px 14px; border-radius: 999px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+.seg button:focus-visible, .btn:focus-visible, .choice:focus-visible, .sgn:focus-visible, .key:focus-visible, .link:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.stats { display: flex; gap: 14px; font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.stats b { color: var(--ink); font-size: 16px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 20px; display: flex; flex-direction: column; gap: 16px;
+  box-shadow: 0 1px 0 var(--line), 0 8px 24px -16px rgba(29, 52, 116, .35);
+}
+.card-head { display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: space-between; align-items: center; }
+.steps { list-style: none; display: flex; gap: 6px; margin: 0; padding: 0; font-size: 13px; font-weight: 700; }
+.steps li { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); }
+.steps li.now { border-color: var(--ink); color: var(--ink); }
+.steps li.done { background: var(--green-bg); border-color: var(--green); color: var(--ok); }
+.link { font: inherit; font-size: 14px; color: var(--ink-soft); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 2px; }
+
+.task-label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 4px; }
+.task { font-size: clamp(26px, 7vw, 38px); font-weight: 700; letter-spacing: .01em; overflow-x: auto; white-space: nowrap; }
+.task i, .tpl i, .calc i, .answer i { font-style: italic; font-weight: 600; }
+sup { font-size: .58em; line-height: 0; }
+.prompt { margin: 0; font-size: 17px; max-width: 62ch; }
+
+/* Formula templates: circles like on the notebook photo */
+.tplwrap { overflow-x: auto; padding: 6px 2px 10px; }
+.tpl { font-size: clamp(19px, 4.6vw, 28px); white-space: nowrap; display: inline-flex; align-items: center; gap: .18em; font-weight: 600; }
+.tpl .op { padding: 0 .12em; }
+.br { font-family: var(--f-hand); font-size: 1.7em; line-height: 1; font-weight: 500; }
+.c {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.3em; height: 1.9em; padding: 0 .5em;
+  border: 2.5px solid; border-radius: 50%;
+  font-weight: 700; white-space: nowrap; vertical-align: middle;
+}
+.c.g { border-color: var(--green); background: var(--green-bg); }
+.c.p { border-color: var(--pink); background: var(--pink-bg); }
+.c.empty.g { transform: rotate(-6deg); background: transparent; }
+.c.empty.p { transform: rotate(5deg); background: transparent; }
+.c.sm { height: 1.75em; min-width: 2em; padding: 0 .4em; }
+.c:focus-within { box-shadow: 0 0 0 4px var(--grid); }
+.c.bad { border-style: dashed; border-color: var(--err); }
+.c input {
+  font: inherit; font-weight: 700; color: var(--ink); background: transparent; border: 0; outline: 0;
+  text-align: center; width: 2ch; min-width: 2ch; padding: 0;
+}
+.mir { min-width: .6em; color: var(--ink-soft); }
+.sgn {
+  font: inherit; font-weight: 800; color: var(--ink); background: var(--card);
+  border: 2px dashed var(--ink-soft); border-radius: 8px; min-width: 1.6em; height: 1.5em; cursor: pointer; padding: 0 .2em;
+}
+.sgn.set { border-style: solid; border-color: var(--ink); }
+
+.choices { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.choice {
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.choice:hover:not(:disabled) { border-color: var(--ink); }
+.choice:disabled { opacity: .5; cursor: default; }
+.choice .name { font-weight: 800; }
+.choice .name span { font-family: var(--f-hand); font-size: 1.5em; margin-right: 6px; }
+.choice .tpl { font-size: clamp(13px, 3.5vw, 21px); flex-wrap: wrap; white-space: normal; row-gap: .4em; }
+.choice .tpl .c { min-width: 2em; height: 1.65em; }
+.brk { flex-basis: 100%; height: 0; }
+@media (max-width: 699px) { .tpl { flex-wrap: wrap; row-gap: .4em; gap: .12em; } .tplwrap .tpl { font-size: clamp(15px, 4.4vw, 28px); } .steps { flex-wrap: wrap; } .row { font-size: clamp(17px, 4.6vw, 26px); } .steps li { white-space: nowrap; font-size: 12px; padding: 3px 8px; } }
+@media (min-width: 700px) { .brk { display: none; } }
+.choice .scroll { overflow: visible; }
+.choice.wrong { border-color: var(--err); background: var(--err-bg); }
+
+.calc { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: clamp(20px, 5vw, 26px); font-weight: 600; }
+.cin { width: 5.5em !important;
+  font: inherit; font-weight: 700; color: var(--ink); background: var(--paper);
+  border: 2px solid var(--line); border-radius: 10px; padding: 2px 10px; width: 7em; max-width: 100%;
+}
+.cin:focus { outline: 0; border-color: var(--ink); }
+.cin.ok { border-color: var(--ok); }
+.cin.badi { border-color: var(--err); }
+.mark { font-weight: 800; color: var(--ok); }
+.rowhint { font-size: 15px; color: var(--err); margin-top: -6px; }
+.rlab { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 2px; }
+.rowhint:empty { display: none; }
+
+.keys { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-soft); flex-wrap: wrap; }
+.key {
+  font: inherit; font-weight: 800; font-size: 17px; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line); border-radius: 8px; min-width: 40px; height: 36px; cursor: pointer;
+}
+
+.hint {
+  background: var(--hint-bg); border-left: 4px solid var(--hint-line); border-radius: 8px;
+  padding: 10px 14px; font-size: 16px; display: flex; flex-direction: column; gap: 4px;
+}
+.hint strong { font-family: var(--f-hand); font-size: 22px; line-height: 1; }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-weight: 800; font-size: 16px; cursor: pointer;
+  background: var(--ink); color: var(--card); border: 0; border-radius: 12px; padding: 11px 22px;
+}
+.btn:active { transform: translateY(1px); }
+
+.done-box { display: flex; flex-direction: column; gap: 8px; }
+.praise { font-family: var(--f-hand); font-size: 32px; font-weight: 700; color: var(--ok); line-height: 1; margin: 0; }
+.answer { font-size: clamp(20px, 5.4vw, 30px); font-weight: 700; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+.answer .eq { color: var(--ink-soft); padding: 0 .25em; }
+
+.foot { font-size: 14px; color: var(--ink-soft); max-width: 62ch; }
+.foot p { margin: 0 0 6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-body { animation: rise .25s ease-out; }
+  @keyframes rise { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+</style>
+</head><body>
+
+<div class="wrap">
+  <a class="home" href="index.html">← Математика с @natematica</a>
+  <header>
+    <h1>Формулы в <span class="g">кру</span><span class="p">жках</span></h1>
+    <p class="sub">Тренажёр формул сокращённого умножения</p>
+  </header>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Режим">
+      <button id="m-expand" data-mode="expand">Раскрой скобки</button>
+      <button id="m-collapse" data-mode="collapse">Сверни</button>
+    </div>
+    <div class="seg" role="group" aria-label="Уровень">
+      <button id="l-1" data-level="1">Уровень 1</button>
+      <button id="l-2" data-level="2">2</button>
+      <button id="l-3" data-level="3">3</button>
+    </div>
+    <div class="stats" aria-live="polite">
+      <span>Решено: <b id="st-solved">0</b></span>
+      <span>Серия: <b id="st-streak">0</b></span>
+      <span>Рекорд: <b id="st-best">0</b></span>
+    </div>
+  </div>
+
+  <form class="own" id="ownForm" autocomplete="off">
+    <label for="ownIn">Свой пример</label>
+    <div class="ownrow">
+      <input id="ownIn" placeholder="например, c^2 − 16 или (2x + 3)^2" autocapitalize="off" spellcheck="false">
+      <button class="btn ownbtn" type="submit">Решать</button>
+    </div>
+    <div class="ownmsg" id="ownMsg" hidden></div>
+  </form>
+
+  <main class="card" id="card"></main>
+
+  <div class="foot">
+    <p><b>Уровень 1:</b> (x − 3)². <b>Уровень 2:</b> коэффициенты, (2x + 5y)². <b>Уровень 3:</b> степени и дроби, (x² − 4)², (3a − ½)².</p>
+    <p>Степень: кнопка <b>x²</b> или кнопка <b>xⁿ</b> и затем цифра (получится <b>x⁴</b>). Можно и просто <b>x4</b>. Дробь — <b>1/2</b>. Серия растёт, если задание решено без ошибок.</p>
+    <p><b>Свой пример:</b> впиши выражение в поле над заданием, например <b>c^2 − 16</b>, <b>9x^2 − 12x + 4</b>, <b>(2x + 3)^2</b> или <b>(x − 3)(x + 3)</b>. Тренажёр сам определит формулу.</p>
+  </div>
+</div>
+
+<script>
+// ---------- rationals & monomials ----------
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; }
+function rat(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; return { n: n / g, d: d / g }; }
+function rmul(a, b) { return rat(a.n * b.n, a.d * b.d); }
+function req(a, b) { return a.n === b.n && a.d === b.d; }
+function mono(c, vars = {}) { const v = {}; for (const k in vars) if (vars[k]) v[k] = vars[k]; return { c: typeof c === 'number' ? rat(c) : c, v }; }
+function mmul(a, b) { const v = { ...a.v }; for (const k in b.v) v[k] = (v[k] || 0) + b.v[k]; return mono(rmul(a.c, b.c), v); }
+function mpow(a, k) { let r = mono(1); for (let i = 0; i < k; i++) r = mmul(r, a); return r; }
+function mneg(a) { return mono(rat(-a.c.n, a.c.d), a.v); }
+function meq(a, b) {
+  if (!req(a.c, b.c)) return false;
+  const ka = Object.keys(a.v).sort().join(), kb = Object.keys(b.v).sort().join();
+  return ka === kb && Object.keys(a.v).every(k => a.v[k] === b.v[k]);
+}
+const FR = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/9': '1/9' };
+function coefStr(c) { const s = Math.abs(c.n) + (c.d !== 1 ? '/' + c.d : ''); return FR[s] || s; }
+function mhtml(m) {
+  const vars = Object.keys(m.v).sort();
+  let s = '';
+  if (!(Math.abs(m.c.n) === 1 && m.c.d === 1 && vars.length)) s += coefStr(m.c);
+  for (const k of vars) s += `<i>${k}</i>` + (m.v[k] > 1 ? `<sup>${m.v[k]}</sup>` : '');
+  return (m.c.n < 0 ? '−' : '') + s;
+}
+function needsParens(m) {
+  const vars = Object.keys(m.v);
+  if (!vars.length) return m.c.d !== 1 || m.c.n < 0;
+  return !(vars.length === 1 && m.v[vars[0]] === 1 && m.c.n === 1 && m.c.d === 1);
+}
+function pw(m, k) { return (needsParens(m) ? `(${mhtml(m)})` : mhtml(m)) + `<sup>${k}</sup>`; }
+
+const SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function parseMono(raw) {
+  const cy = { 'х': 'x', 'а': 'a', 'у': 'y', 'с': 'c', 'р': 'p', 'е': 'e', 'к': 'k', 'м': 'm', 'о': 'o' };
+  let s = raw.trim().toLowerCase()
+    .replace(/[хаусрекмо]/g, ch => cy[ch])
+    .replace(/½/g, '1/2').replace(/⅓/g, '1/3').replace(/¼/g, '1/4').replace(/¾/g, '3/4').replace(/⅔/g, '2/3')
+    .replace(/[\s*·×⋅]/g, '').replace(/[−–—]/g, '-').replace(/,/g, '.')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, run => '^' + [...run].map(ch => SUPD.indexOf(ch)).join(''));
+  const mt = s.match(/^([+-]?)(\d+(?:\.\d+)?(?:\/\d+)?)?((?:[a-z]\^?\d*)*)$/);
+  if (!mt || (!mt[2] && !mt[3])) return null;
+  let c = rat(1);
+  if (mt[2]) {
+    const [p, q] = mt[2].split('/');
+    if (p.includes('.')) { const dec = p.split('.')[1].length; c = rat(Math.round(parseFloat(p) * 10 ** dec), 10 ** dec); }
+    else c = rat(parseInt(p, 10));
+    if (q) { if (+q === 0) return null; c = rmul(c, rat(1, parseInt(q, 10))); }
+  }
+  if (mt[1] === '-') c = rat(-c.n, c.d);
+  const v = {};
+  for (const g of mt[3].matchAll(/([a-z])\^?(\d*)/g)) v[g[1]] = (v[g[1]] || 0) + (g[2] ? parseInt(g[2], 10) : 1);
+  return mono(c, v);
+}
+function esc(s) { return s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]); }
+
+// ---------- task generation ----------
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function genPair(level) {
+  const [L1, L2] = pick([['x', 'y'], ['a', 'b'], ['m', 'n'], ['c', 'd'], ['p', 'q']]);
+  if (level === 1) { const a = mono(1, { [L1]: 1 }), b = mono(ri(1, 9)); return Math.random() < .25 ? [b, a] : [a, b]; }
+  if (level === 2) {
+    const a = mono(ri(2, 6), { [L1]: 1 });
+    const b = Math.random() < .6 ? mono(ri(1, 9)) : mono(ri(1, 5), { [L2]: 1 });
+    return Math.random() < .2 ? [b, a] : [a, b];
+  }
+  const opt = ri(0, 3);
+  if (opt === 0) return [mono(1, { [L1]: 2 }), mono(ri(2, 9))];
+  if (opt === 1) return [mono(ri(2, 5), { [L1]: 1 }), mono(rat(1, pick([2, 3, 4])))];
+  if (opt === 2) return [mono(ri(2, 4), { [L1]: 2 }), mono(ri(1, 5), { [L2]: 1 })];
+  return [mono(ri(2, 6), { [L1]: 1, [L2]: 1 }), mono(ri(2, 7))];
+}
+
+const S = { mode: 'expand', level: 1, solved: 0, streak: 0, best: 0 };
+try { Object.assign(S, JSON.parse(localStorage.getItem('fsu-circles') || '{}')); } catch (e) {}
+function save() { try { localStorage.setItem('fsu-circles', JSON.stringify(S)); } catch (e) {} }
+
+let T = null;
+function newTask() {
+  const [a, b] = genPair(S.level);
+  T = { mode: S.mode, type: Math.random() < .4 ? 'I' : 'II', sign: Math.random() < .5 ? 1 : -1,
+        a, b, step: 1, errors: 0, swap: Math.random() < .5, chosenSign: 0, wrongChoice: null };
+  render();
+}
+const twoab = () => mmul(mono(2), mmul(T.a, T.b));
+
+// ---------- свой пример ----------
+function isqrt(n) { const r = Math.round(Math.sqrt(n)); return r * r === n ? r : null; }
+function msqrt(m) {
+  if (m.c.n <= 0) return null;
+  const n = isqrt(m.c.n), d = isqrt(m.c.d);
+  if (n === null || d === null) return null;
+  const v = {};
+  for (const k in m.v) { if (m.v[k] % 2) return null; v[k] = m.v[k] / 2; }
+  return mono(rat(n, d), v);
+}
+function pair(inner) {
+  const mt = inner.match(/^([^+\-]+)([+\-])([^+\-]+)$/);
+  if (!mt) return null;
+  const a = parseMono(mt[1]), b = parseMono(mt[3]);
+  return a && b ? { a, b, s: mt[2] === '+' ? 1 : -1 } : null;
+}
+function parseOwn(raw) {
+  let s = raw.toLowerCase().replace(/[−–—]/g, '-').replace(/\s+/g, '')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, r => '^' + [...r].map(ch => SUPD.indexOf(ch)).join(''));
+  if (!s) return { err: 'Впиши выражение, например c^2 − 16.' };
+  let mt = s.match(/^\(([^()]+)\)\^?2$/);
+  if (mt) {
+    const p = pair(mt[1]);
+    if (!p) return { err: 'В скобке должно быть два слагаемых, например (2x + 3)^2.' };
+    return { mode: 'expand', type: 'II', a: p.a, b: p.b, sign: p.s };
+  }
+  mt = s.match(/^\(([^()]+)\)\(([^()]+)\)$/);
+  if (mt) {
+    const p1 = pair(mt[1]), p2 = pair(mt[2]);
+    if (!p1 || !p2) return { err: 'В каждой скобке должно быть два слагаемых, например (x − 3)(x + 3).' };
+    if (meq(p1.a, p2.a) && meq(p1.b, p2.b) && p1.s === p2.s)
+      return { mode: 'expand', type: 'II', a: p1.a, b: p1.b, sign: p1.s };
+    if (!meq(p1.a, p2.a) || !meq(p1.b, p2.b) || p1.s === p2.s)
+      return { err: 'Для разности квадратов скобки должны отличаться только знаком: (x − 3)(x + 3).' };
+    return { mode: 'expand', type: 'I', a: p1.a, b: p1.b, sign: -1, swap: p1.s === 1 };
+  }
+  if (/[()]/.test(s)) return { err: 'Не получилось разобрать скобки. Примеры: (2x + 3)^2 или (x − 3)(x + 3).' };
+  const parts = s.match(/[+\-]?[^+\-]+/g) || [];
+  if (parts.join('') !== s) return { err: 'Не получилось прочитать запись.' };
+  const terms = parts.map(p => ({ s: p[0] === '-' ? -1 : 1, m: parseMono(p.replace(/^[+\-]/, '')) }));
+  if (terms.some(t => !t.m)) return { err: 'Не получилось прочитать одно из слагаемых. Пиши так: 9x^2, 4, 1/4.' };
+  if (terms[0].s < 0) return { err: 'Начни с положительного слагаемого: например, 25 − x^2.' };
+  if (terms.length === 2) {
+    if (terms[1].s > 0) return { err: 'Сумма квадратов не раскладывается по формулам сокращённого умножения. Нужна разность, например x^2 − 16.' };
+    const a = msqrt(terms[0].m), b = msqrt(terms[1].m);
+    if (!a || !b) return { err: `${!a ? mhtml(terms[0].m) : mhtml(terms[1].m)} не является квадратом одночлена, поэтому формула I не подойдёт.` };
+    return { mode: 'collapse', type: 'I', a, b, sign: -1 };
+  }
+  if (terms.length === 3) {
+    if (terms[2].s < 0) return { err: 'В полном квадрате первое и последнее слагаемые со знаком плюс: 9x^2 − 12x + 4.' };
+    const a = msqrt(terms[0].m), b = msqrt(terms[2].m);
+    if (!a || !b) return { err: `${!a ? mhtml(terms[0].m) : mhtml(terms[2].m)} не является квадратом одночлена, поэтому это не полный квадрат.` };
+    const mid = mmul(mono(2), mmul(a, b));
+    if (!meq(terms[1].m, mid)) return { err: `Это не полный квадрат: средний член должен быть 2 · ${mhtml(a)} · ${mhtml(b)} = ${mhtml(mid)}, а у тебя ${mhtml(terms[1].m)}.` };
+    return { mode: 'collapse', type: 'II', a, b, sign: terms[1].s };
+  }
+  return { err: 'Подходят выражения из двух или трёх слагаемых или со скобками: c^2 − 16, 9x^2 − 12x + 4, (2x + 3)^2.' };
+}
+document.getElementById('ownForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const msg = document.getElementById('ownMsg');
+  const r = parseOwn(document.getElementById('ownIn').value);
+  if (r.err) { msg.innerHTML = r.err; msg.hidden = false; return; }
+  msg.hidden = true;
+  S.mode = r.mode; save();
+  T = { mode: r.mode, type: r.type, sign: r.sign, a: r.a, b: r.b, step: 1, errors: 0,
+        swap: !!r.swap, chosenSign: 0, wrongChoice: null, custom: true };
+  render();
+  document.getElementById('card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+const sgnCh = s => s > 0 ? '+' : '−';
+
+function taskHtml() {
+  const { a, b, sign } = T, s = sgnCh(sign);
+  if (T.mode === 'expand') {
+    if (T.type === 'I') {
+      const mi = `(${mhtml(a)} − ${mhtml(b)})`, pl = `(${mhtml(a)} + ${mhtml(b)})`;
+      return T.swap ? pl + mi : mi + pl;
+    }
+    return `(${mhtml(a)} ${s} ${mhtml(b)})<sup>2</sup>`;
+  }
+  const a2 = mhtml(mpow(a, 2)), b2 = mhtml(mpow(b, 2));
+  return T.type === 'I' ? `${a2} − ${b2}` : `${a2} ${s} ${mhtml(twoab())} + ${b2}`;
+}
+function answerHtml() {
+  const { a, b, sign } = T, s = sgnCh(sign);
+  const a2 = mhtml(mpow(a, 2)), b2 = mhtml(mpow(b, 2));
+  if (T.mode === 'expand') return T.type === 'I' ? `${a2} − ${b2}` : `${a2} ${s} ${mhtml(twoab())} + ${b2}`;
+  return T.type === 'I' ? `(${mhtml(a)} − ${mhtml(b)})(${mhtml(a)} + ${mhtml(b)})` : `(${mhtml(a)} ${s} ${mhtml(b)})<sup>2</sup>`;
+}
+
+// ---------- templates ----------
+function tpl(type, C, Sg) {
+  const br = x => `<span class="br">${x}</span>`, op = x => (x === '=' ? '<span class="brk"></span>' : '') + `<span class="op">${x}</span>`;
+  if (type === 'I') return `${C('g', 0)}<sup>2</sup>${op('−')}${C('p', 0)}<sup>2</sup>${op('=')}${br('(')}${C('g', 1)}${op('−')}${C('p', 1)}${br(')')}${br('(')}${C('g', 2)}${op('+')}${C('p', 2)}${br(')')}`;
+  if (type === 'II') return `${br('(')}${C('g', 0)}${Sg(0)}${C('p', 0)}${br(')')}<sup>2</sup>${op('=')}${C('g', 1)}<sup>2</sup>${Sg(1)}2·${C('g', 2)}·${C('p', 1)}${op('+')}${C('p', 2)}<sup>2</sup>`;
+  return `${C('g', 0)}<sup>3</sup>${op('±')}${C('p', 0)}<sup>3</sup>${op('=')}${br('(')}${C('g', 1)}${op('±')}${C('p', 1)}${br(')')}${br('(')}${C('g', 2)}<sup>2</sup>${op('∓')}${C('g', 3)}·${C('p', 2)}${op('+')}${C('p', 3)}<sup>2</sup>${br(')')}`;
+}
+const emptyC = c => `<span class="c ${c} empty"></span>`;
+const emptyS = () => `<span class="op">±</span>`;
+const filledC = c => `<span class="c ${c}">${mhtml(c === 'g' ? T.a : T.b)}</span>`;
+const filledS = () => `<span class="op">${sgnCh(T.sign)}</span>`;
+function inputIdx() {
+  if (T.mode === 'expand') return T.type === 'I' ? { g: 1, p: 1 } : { g: 0, p: 0 };
+  return T.type === 'I' ? { g: 0, p: 0 } : { g: 1, p: 2 };
+}
+function step2C(c, i) {
+  if (inputIdx()[c] === i) {
+    return `<span class="c ${c}" id="circ-${c}"><input id="in-${c}" data-c="${c}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${c === 'g' ? 'Зелёный' : 'Розовый'} кружок"></span>`;
+  }
+  return `<span class="c ${c}"><span class="mir m${c}"></span></span>`;
+}
+function step2S(i) {
+  if (T.mode === 'expand') return filledS();
+  if (i === 1) return `<button class="sgn${T.chosenSign ? ' set' : ''}" id="sgnBtn" aria-label="Выбрать знак">${T.chosenSign ? sgnCh(T.chosenSign) : '±'}</button>`;
+  return `<span class="op" id="sgnMirror">${T.chosenSign ? sgnCh(T.chosenSign) : '±'}</span>`;
+}
+
+// ---------- rendering ----------
+const card = document.getElementById('card');
+const NAMES = { I: 'Разность квадратов', II: 'Квадрат суммы / разности', III: 'Сумма / разность кубов' };
+
+function calcItems() {
+  const { a, b } = T, it = [];
+  const g = `<span class="c g sm">${mhtml(a)}</span>`, p = `<span class="c p sm">${mhtml(b)}</span>`;
+  const ab = { name: T.mode === 'expand' ? 'Удвоенное произведение' : 'Удвоенное произведение (сравни со средним членом)', lab: `2 · ${g} · ${p}`, t: twoab(), k: 'ab' };
+  if (T.mode === 'expand') {
+    it.push({ name: 'Квадрат зелёного', lab: `${g}<sup>2</sup>`, t: mpow(a, 2), k: 'sq', base: a });
+    if (T.type === 'II') it.push(ab);
+    it.push({ name: 'Квадрат розового', lab: `${p}<sup>2</sup>`, t: mpow(b, 2), k: 'sq', base: b });
+  } else it.push(ab);
+  return it;
+}
+
+function keysHtml() {
+  return `<div class="keys">Степень: <button class="key" data-key="²" aria-label="Вставить квадрат">x²</button>
+    <button class="key" data-key="^" aria-label="Другая степень: нажми, потом набери цифру">xⁿ</button>
+    <span>xⁿ: нажми и набери цифру степени</span></div>`;
+}
+
+function render() {
+  const st = T.step;
+  const showCalc = !(T.mode === 'collapse' && T.type === 'I');
+  const stepNames = showCalc ? ['Формула', 'Кружки', T.mode === 'expand' ? 'Счёт' : 'Проверка'] : ['Формула', 'Кружки'];
+  const stepsHtml = stepNames.map((n, i) => {
+    const idx = i + 1, cls = st > idx ? 'done' : st === idx ? 'now' : '';
+    return `<li class="${cls}">${idx}. ${n}</li>`;
+  }).join('');
+
+  let prompt = '', body = '', actions = '';
+  if (st === 1) {
+    prompt = 'Какая это формула?';
+    body = `<div class="choices">${['I', 'II', 'III'].map(t => `
+      <button class="choice${T.wrongChoice === t ? ' wrong' : ''}" data-choose="${t}" ${t === 'III' ? 'disabled' : ''}>
+        <span class="name"><span>${t}</span>${NAMES[t]}${t === 'III' ? ' · скоро' : ''}</span>
+        <span class="scroll"><span class="tpl">${tpl(t, emptyC, emptyS)}</span></span>
+      </button>`).join('')}</div>`;
+  } else if (st === 2) {
+    prompt = T.mode === 'expand'
+      ? 'Найди в задании, что стоит на месте зелёного и розового кружков, и впиши. Остальные кружки заполнятся сами.'
+      : 'Что в квадрате даёт первое слагаемое? Это зелёный кружок. Что даёт последнее? Это розовый.' + (T.type === 'II' ? ' И нажми на ±, чтобы выбрать знак.' : '');
+    body = `<div class="tplwrap"><div class="tpl">${tpl(T.type, step2C, step2S)}</div></div>
+      ${keysHtml()}`;
+    actions = `<button class="btn" id="check">Проверить</button>`;
+  } else if (st === 3) {
+    prompt = T.mode === 'expand'
+      ? 'Кружки заполнены. Теперь посчитай каждую часть.'
+      : 'Проверь средний член: 2 · зелёный · розовый должно совпасть с заданием.';
+    body = `<div class="tplwrap"><div class="tpl">${tpl(T.type, filledC, filledS)}</div></div>
+      <div class="calc">${calcItems().map((it, i) => `
+        <div><div class="rlab">${it.name}</div><div class="row"><span>${it.lab}</span><span>=</span>
+          <input class="cin" id="calc-${i}" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ответ">
+          <span class="mark" id="mark-${i}"></span></div>
+          <div class="rowhint" id="rh-${i}"></div></div>`).join('')}</div>
+      ${keysHtml()}`;
+    actions = `<button class="btn" id="check">Проверить</button>`;
+  } else {
+    const praise = T.errors === 0 ? 'Без единой ошибки!' : T.errors === 1 ? 'Готово! Одна ошибка по пути.' : `Готово! Ошибок по пути: ${T.errors}.`;
+    body = `<div class="done-box"><p class="praise">${praise}</p>
+      <div class="tplwrap"><div class="tpl">${tpl(T.type, filledC, filledS)}</div></div>
+      <p class="task-label">Ответ</p>
+      <div class="answer">${taskHtml()}<span class="eq">=</span>${answerHtml()}</div></div>`;
+    actions = `<button class="btn" id="next">Следующее задание →</button>`;
+  }
+
+  card.innerHTML = `
+    <div class="card-head"><ol class="steps">${stepsHtml}</ol>
+      ${st < 4 ? '<button class="link" id="skip">Другое задание</button>' : ''}</div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:16px">
+      <div><p class="task-label">${T.mode === 'expand' ? 'Раскрой скобки' : 'Разложи на множители'}</p>
+      <div class="task">${taskHtml()}</div></div>
+      ${prompt ? `<p class="prompt">${prompt}</p>` : ''}
+      ${body}
+      <div class="hint" id="hint" hidden></div>
+      ${actions ? `<div class="actions">${actions}</div>` : ''}
+    </div>`;
+
+  const first = card.querySelector('#in-g, #calc-0, #next');
+  if (first && T.step > 1) first.focus({ preventScroll: true });
+  syncTop();
+}
+
+function syncTop() {
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode));
+  for (const b of document.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed', String(+b.dataset.level === S.level));
+  document.getElementById('st-solved').textContent = S.solved;
+  document.getElementById('st-streak').textContent = S.streak;
+  document.getElementById('st-best').textContent = S.best;
+}
+
+function showHint(msgs) {
+  const h = document.getElementById('hint');
+  if (!msgs.length) { h.hidden = true; return; }
+  h.innerHTML = `<strong>Подсказка</strong>${msgs.map(m => `<span>${m}</span>`).join('')}`;
+  h.hidden = false;
+}
+
+// ---------- hints ----------
+const PARSE_MSG = 'Не получилось прочитать запись. Пиши одночленом: 3x, 9x^2 или 1/2.';
+function circleHint(c, m) {
+  const target = c === 'g' ? T.a : T.b;
+  const who = c === 'g' ? 'зелёный' : 'розовый';
+  if (meq(m, mneg(target))) return `Знак уже стоит в формуле. В ${who} кружок пиши без минуса.`;
+  if (T.mode === 'expand') {
+    if (meq(m, mpow(target, 2))) return `В ${who} кружок пишем само слагаемое из скобки, без квадрата.`;
+    return c === 'g' ? 'Зелёный кружок — первое слагаемое в скобке, до знака.' : 'Розовый кружок — второе слагаемое в скобке, после знака.';
+  }
+  const sq = mpow(target, 2);
+  if (meq(m, sq)) return `${mhtml(sq)} — это само слагаемое. Что нужно возвести в квадрат, чтобы получилось ${mhtml(sq)}? Это и пиши в ${who} кружок.`;
+  return `Проверь ${who} кружок: ${pw(m, 2)} = ${mhtml(mpow(m, 2))}, а нужно ${mhtml(sq)}.`;
+}
+function calcHint(it, m) {
+  if (it.k === 'sq') {
+    const b = it.base, vv = {};
+    for (const k in b.v) vv[k] = b.v[k] * 2;
+    const hasVars = Object.keys(b.v).length > 0;
+    if (!(b.c.n === 1 && b.c.d === 1) && hasVars && meq(m, mono(b.c, vv)))
+      return `Число в кружке тоже возводим в квадрат: ${coefStr(b.c)}<sup>2</sup> = ${coefStr(rmul(b.c, b.c))}.`;
+    if (hasVars && meq(m, mono(rmul(b.c, b.c), b.v))) return 'Буквы тоже возводим в квадрат: степень удваивается.';
+    if (meq(m, mmul(b, mono(2)))) return 'Квадрат — это умножить само на себя, а не на 2.';
+    return `${pw(b, 2)} = ${mhtml(b)} · ${mhtml(b)}. Перемножь отдельно числа и буквы.`;
+  }
+  if (meq(m, mmul(T.a, T.b))) return 'Не забудь множитель 2.';
+  if (meq(m, mneg(it.t))) return 'Знак уже стоит в формуле, здесь пиши без минуса.';
+  return `Перемножь сначала числа: 2 · ${coefStr(T.a.c)} · ${coefStr(T.b.c)}, потом допиши буквы.`;
+}
+
+// ---------- checks ----------
+function checkCircles() {
+  const msgs = []; let ok = true, real = false;
+  for (const c of ['g', 'p']) {
+    const inp = document.getElementById('in-' + c), circ = document.getElementById('circ-' + c);
+    const who = c === 'g' ? 'зелёный' : 'розовый';
+    const raw = inp.value.trim();
+    circ.classList.remove('bad');
+    if (!raw) { msgs.push(`Заполни ${who} кружок.`); ok = false; circ.classList.add('bad'); continue; }
+    const m = parseMono(raw);
+    if (!m) { msgs.push(PARSE_MSG); ok = false; circ.classList.add('bad'); continue; }
+    if (!meq(m, c === 'g' ? T.a : T.b)) { msgs.push(circleHint(c, m)); ok = false; real = true; circ.classList.add('bad'); }
+  }
+  if (T.mode === 'collapse' && T.type === 'II') {
+    if (!T.chosenSign) { msgs.push('Выбери знак: нажми на ± в шаблоне.'); ok = false; }
+    else if (T.chosenSign !== T.sign) { msgs.push('Посмотри на знак перед средним членом в задании.'); ok = false; real = true; }
+  }
+  if (ok) { T.step = (T.mode === 'collapse' && T.type === 'I') ? 4 : 3; if (T.step === 4) finish(); render(); }
+  else { if (real) T.errors++; showHint(msgs); }
+}
+function checkCalc() {
+  const items = calcItems(); let ok = true, real = false;
+  items.forEach((it, i) => {
+    const inp = document.getElementById('calc-' + i), rh = document.getElementById('rh-' + i), mk = document.getElementById('mark-' + i);
+    const raw = inp.value.trim();
+    inp.classList.remove('ok', 'badi'); rh.innerHTML = ''; mk.textContent = '';
+    if (!raw) { ok = false; rh.textContent = 'Впиши ответ.'; inp.classList.add('badi'); return; }
+    const m = parseMono(raw);
+    if (!m) { ok = false; rh.textContent = PARSE_MSG; inp.classList.add('badi'); return; }
+    if (meq(m, it.t)) { inp.classList.add('ok'); mk.textContent = '✓'; }
+    else { ok = false; real = true; inp.classList.add('badi'); rh.innerHTML = calcHint(it, m); }
+  });
+  if (ok) { T.step = 4; finish(); render(); }
+  else if (real) T.errors++;
+}
+function finish() {
+  S.solved++;
+  if (T.errors === 0) { S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
+  save();
+}
+
+// ---------- events ----------
+let lastInput = null;
+card.addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') lastInput = e.target; });
+card.addEventListener('input', e => {
+  const t = e.target;
+  if (t.tagName === 'INPUT' && /\^\d/.test(t.value)) {
+    const pos = t.selectionStart ?? t.value.length;
+    const before = t.value.slice(0, pos).replace(/\^(\d)/g, (_, d) => SUPD[d]);
+    const after = t.value.slice(pos).replace(/\^(\d)/g, (_, d) => SUPD[d]);
+    t.value = before + after;
+    t.setSelectionRange(before.length, before.length);
+  }
+  if (t.dataset.c) {
+    t.style.width = Math.max(2, t.value.length + 1) + 'ch';
+    const m = parseMono(t.value);
+    const html = !t.value.trim() ? '' : m ? mhtml(m) : esc(t.value);
+    for (const el of card.querySelectorAll('.m' + t.dataset.c)) el.innerHTML = html;
+    const circ = document.getElementById('circ-' + t.dataset.c);
+    circ.classList.remove('bad');
+    // Мгновенная подсказка: в кружок вписали само слагаемое (16 вместо 4)
+    const target = t.dataset.c === 'g' ? T.a : T.b, sq = mpow(target, 2);
+    if (m && !meq(target, sq) && meq(m, sq)) {
+      circ.classList.add('bad');
+      showHint([circleHint(t.dataset.c, m)]);
+      T.live = T.live || {};
+      if (!T.live[t.dataset.c]) { T.live[t.dataset.c] = true; T.errors++; }
+      T.liveShown = t.dataset.c;
+    } else if (T.liveShown === t.dataset.c) {
+      showHint([]); T.liveShown = null;
+    }
+  }
+});
+card.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); T.step === 2 ? checkCircles() : checkCalc(); }
+});
+card.addEventListener('mousedown', e => { if (e.target.closest('.key')) e.preventDefault(); });
+card.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.choose) {
+    if (t.dataset.choose === T.type) { T.step = 2; T.wrongChoice = null; render(); }
+    else {
+      T.errors++; T.wrongChoice = t.dataset.choose; render();
+      const msg = T.mode === 'expand'
+        ? (T.type === 'II' ? 'Здесь одна скобка, и она в квадрате. Найди формулу, где скобка возводится в квадрат.' : 'Здесь перемножаются две скобки: в одной минус, в другой плюс.')
+        : (T.type === 'II' ? 'Здесь три слагаемых, а в формуле I их два.' : 'Здесь два слагаемых и минус между квадратами.');
+      showHint([msg]);
+    }
+  } else if (t.id === 'check') { T.step === 2 ? checkCircles() : checkCalc(); }
+  else if (t.id === 'next' || t.id === 'skip') newTask();
+  else if (t.id === 'sgnBtn') {
+    T.chosenSign = T.chosenSign === 1 ? -1 : 1;
+    t.textContent = sgnCh(T.chosenSign); t.classList.add('set');
+    document.getElementById('sgnMirror').textContent = sgnCh(T.chosenSign);
+  } else if (t.dataset.key) {
+    const inp = lastInput && card.contains(lastInput) ? lastInput : card.querySelector('input');
+    if (!inp) return;
+    const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s;
+    inp.value = inp.value.slice(0, s) + t.dataset.key + inp.value.slice(en);
+    inp.focus(); inp.setSelectionRange(s + 1, s + 1);
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+});
+document.querySelector('.bar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.mode) S.mode = b.dataset.mode;
+  if (b.dataset.level) S.level = +b.dataset.level;
+  save(); newTask();
+});
+
+newTask();
+</script>
+
+</body></html>

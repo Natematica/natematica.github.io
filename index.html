@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Математика с @natematica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: учёба, спокойно и понятно ученику 11–17 лет
+   IDEA тетрадь в клетку: синяя ручка, красная линия полей, графики на клетках
+   PICTURE лист в клетку с графиком функции, который «рисуется» ручкой
+   COLOUR белый лист, клетка #cfe0f5, синяя ручка #1f4fd8, красные поля #e23b3b
+   TYPE Golos Text (весь текст), Caveat — только для пометок «от руки»
+   LAYOUT главная: шапка, полоса-лист с заголовком и графиком, уровни-фильтры, список материалов; телефон: всё в одну колонку */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1626);--paper:light-dark(#ffffff,#121b30);--grid:light-dark(#d3e2f6,#22305a);--ink:light-dark(#141a28,#e9eef8);--mute:light-dark(#566075,#a3afc6);--pen:light-dark(#1f4fd8,#86a8ff);--red:light-dark(#e23b3b,#ff6f6f);--soft:light-dark(#eef4fd,#18233f);--line:light-dark(#dfe6f1,#26314f);--ok:light-dark(#17804a,#55d494);--okbg:light-dark(#e6f6ed,#123224);--bad:light-dark(#c62828,#ff7a7a);--badbg:light-dark(#fdeaea,#3a1a1f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pen)}
+img,svg{max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:7px;background:var(--pen);display:grid;place-items:center;color:#fff;font-style:normal;font-size:17px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--soft)}
+.sheet{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-bottom:1px solid var(--line);position:relative}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:max(3vw,10px);width:2px;background:var(--red);opacity:.7}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(28px,4vw,56px)}
+.hero-text{background:var(--paper);padding:20px 22px;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.01em;margin:0 0 14px}
+h3{font-size:19px;margin:0 0 6px;line-height:1.25}
+.lead{font-size:17px;color:var(--mute);margin:0 0 18px;max-width:52ch}
+.hand{font-family:Caveat,cursive;font-size:26px;color:var(--pen);line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:500 16px "Golos Text",sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--pen)}
+.chip[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:#fff}
+.chip:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:3px solid color-mix(in srgb,var(--pen) 45%,transparent);outline-offset:2px}
+.board{background:var(--paper);border-radius:12px;box-shadow:0 0 0 1px var(--line),0 10px 30px -18px rgba(20,40,90,.35);padding:10px}
+.board svg{display:block;width:100%;height:auto}
+.band{padding-block:clamp(28px,4vw,56px)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper);text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.card:hover,.card:focus-visible{border-color:var(--pen);transform:translateY(-2px)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--mute)}
+.kind{font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--soft);color:var(--pen);align-self:flex-start}
+.kind.hw{color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--paper))}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.go{margin-top:auto;font-weight:700;color:var(--pen)}
+.empty{grid-column:1/-1;padding:28px;border:1.5px dashed var(--line);border-radius:12px;color:var(--mute);text-align:center}
+.view{display:none}
+.view.on{display:block}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:500;text-decoration:none}
+.trainer{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.trainer.nofig{grid-template-columns:minmax(0,720px)}
+.sticky{position:sticky;top:76px}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:6px 0 18px}
+.bar span{display:block;height:100%;background:var(--pen);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.q{font-size:clamp(20px,2.2vw,24px);font-weight:700;line-height:1.3;margin:0 0 16px}
+.formula{font-size:22px;font-weight:500;color:var(--pen)}
+.opts{display:grid;gap:10px}
+.opt{min-height:52px;text-align:left;padding:12px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:500 17px "Golos Text",sans-serif;cursor:pointer;display:flex;align-items:center;gap:12px}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--pen);font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--pen)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right b{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong b{background:var(--bad);color:#fff}
+.fb{margin-top:14px;padding:14px 16px;border-radius:10px;font-size:16px;display:none}
+.fb.on{display:block}
+.fb.ok{background:var(--okbg);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.no{background:var(--badbg);color:var(--ink);border-left:4px solid var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--pen);color:#fff;font:700 16px "Golos Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--pen);box-shadow:inset 0 0 0 1.5px var(--pen)}
+.result{text-align:center;padding:26px 10px}
+.score{font-size:clamp(56px,8vw,84px);font-weight:800;line-height:1;color:var(--pen)}
+.review{text-align:left;margin:20px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.review li{padding:10px 14px;border-radius:8px;background:var(--soft);font-size:15px}
+.review li.x{background:var(--badbg)}
+.hw{max-width:820px}
+.hw h3{margin-top:26px}
+.hw ol,.hw ul{padding-left:22px}
+.hw li{margin:4px 0}
+.fields{display:flex;flex-wrap:wrap;gap:8px 24px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;margin:14px 0 6px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding-block:24px;color:var(--mute);font-size:14px}
+@media(max-width:900px){.hero,.trainer{grid-template-columns:minmax(0,1fr)}.sticky{position:static}}
+@media(max-width:600px){nav{margin-left:0;width:100%}nav a{padding:8px 10px}.sheet::before{display:none}.hero-text{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:pen 2.4s ease-out .3s forwards}
+@keyframes pen{to{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#home"><i>∑</i>Математика с @natematica</a>
+    <nav aria-label="Разделы">
+      <a href="#home">Все материалы</a>
+      <a href="#graph">Тренажёры</a>
+      <a href="#hw-functions">Домашние задания</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="view" id="v-home">
+  <div class="sheet">
+    <div class="wrap hero">
+      <div class="hero-text">
+        <div class="hand">для моих учеников</div>
+        <h1>Тренажёры и задания по математике</h1>
+        <p class="lead">Решайте прямо с телефона: ответ проверяется сразу, а в конце видно, какие задания стоит повторить.</p>
+        <div class="chips" id="chips" role="group" aria-label="Выберите уровень"></div>
+      </div>
+      <div class="board"><svg id="hero-svg" viewBox="0 0 600 400" role="img" aria-label="График функции на листе в клетку"></svg></div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <h2 id="list-title">Все материалы</h2>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-trainer">
+  <div class="band">
+    <div class="wrap">
+      <a class="back" href="#home">← Все материалы</a>
+      <h2 id="t-title"></h2>
+      <p class="lead" id="t-lead"></p>
+      <div class="trainer" id="t-grid">
+        <div class="board sticky" id="t-fig"><svg id="t-svg" viewBox="0 0 640 480" role="img" aria-label="График функции y = f(x)"></svg></div>
+        <div id="t-body"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-hw-functions">
+  <div class="band">
+    <div class="wrap hw">
+      <a class="back" href="#home">← Все материалы</a>
+      <span class="kind hw">Домашнее задание · 9 класс</span>
+      <h2 style="margin-top:10px">Свойства функции</h2>
+      <div class="fields"><span>Фамилия, имя: ____________________</span><span>Класс: ______</span><span>Дата: __________</span></div>
+      <h3>Часть 1. Область определения и область значений</h3>
+      <p><b>1.</b> Найдите область определения функции:</p>
+      <ul><li>а) y = 3x − 7</li><li>б) y = 5 / (x − 4)</li><li>в) y = √(x + 2)</li><li>г) y = (x + 1) / (x² − 9)</li><li>д) y = √(6 − 2x)</li><li>е) y = 1 / √(x − 1)</li></ul>
+      <p><b>2.</b> Найдите область значений функции:</p>
+      <ul><li>а) y = x² + 3</li><li>б) y = −(x − 2)² + 5</li><li>в) y = √x − 4</li><li>г) y = 2x + 1, где x ∈ [−1; 3]</li></ul>
+      <p><b>3.</b> Функция задана формулой f(x) = x² − 4x. а) Найдите f(0), f(−2) и f(3). б) Принадлежит ли число −5 области значений этой функции? Объясните ответ.</p>
+      <h3>Часть 2. Нули функции и промежутки знакопостоянства</h3>
+      <p><b>4.</b> Найдите нули функции (если они есть):</p>
+      <ul><li>а) y = 4x − 12</li><li>б) y = x² − 7x + 10</li><li>в) y = x² + 4</li><li>г) y = x³ − 9x</li><li>д) y = (x + 3)(x − 1) / (x + 3)</li></ul>
+      <p><b>5.</b> Найдите промежутки, на которых функция принимает положительные и отрицательные значения:</p>
+      <ul><li>а) y = 2x + 6</li><li>б) y = x² − x − 6</li><li>в) y = −x² + 4x</li></ul>
+      <p><b>6.</b> При каких значениях x функция y = 3 − x/2 принимает неотрицательные значения?</p>
+      <h3>Часть 3. Возрастание и убывание, наибольшее и наименьшее значения</h3>
+      <p><b>7.</b> Определите, возрастает или убывает функция:</p>
+      <ul><li>а) y = 5x − 2</li><li>б) y = −3x + 1</li><li>в) y = 7/x при x &gt; 0</li><li>г) y = −2/x при x &gt; 0</li></ul>
+      <p><b>8.</b> Найдите промежутки возрастания и убывания функции:</p>
+      <ul><li>а) y = x² − 6x + 5</li><li>б) y = −2x² − 8x + 1</li><li>в) y = |x − 1|</li></ul>
+      <p><b>9.</b> Найдите наибольшее и наименьшее значения функции (если они существуют):</p>
+      <ul><li>а) y = x² + 2x − 3</li><li>б) y = −x² + 6x</li><li>в) y = x² на отрезке [−1; 2]</li><li>г) y = x² − 4x на отрезке [3; 5]</li></ul>
+      <p><b>10.</b> Не вычисляя значений, сравните и объясните ответ: а) f(2,5) и f(3,1), если f(x) = −4x + 3; б) f(1,7) и f(2,3), если f(x) = x² и x ≥ 0.</p>
+      <h3>Часть 4. Чётность и нечётность</h3>
+      <p><b>11.</b> Исследуйте функцию на чётность:</p>
+      <ul><li>а) y = x⁴ − 3x²</li><li>б) y = x³ + 5x</li><li>в) y = x² + x</li><li>г) y = 7/x</li><li>д) y = |x| + 2</li><li>е) y = √x</li><li>ж) y = 1 / (x² − 4)</li></ul>
+      <p><b>12.</b> а) Функция f — чётная, f(3) = −5. Найдите f(−3). б) Функция g — нечётная, g(2) = 7. Найдите g(−2). Чему равно g(0), если 0 входит в область определения?</p>
+      <p><b>13.</b> Заполните пропуски: а) график чётной функции симметричен относительно ________; б) график нечётной функции симметричен относительно ________; в) если область определения не симметрична относительно нуля, то функция ________.</p>
+      <h3>Часть 5. Комплексное исследование функции</h3>
+      <p><b>14.</b> Исследуйте функцию y = x² − 2x − 3 по плану и постройте её график:</p>
+      <ol><li>Область определения.</li><li>Координаты вершины параболы и направление ветвей.</li><li>Нули функции и точка пересечения с осью Oy.</li><li>Промежутки знакопостоянства.</li><li>Промежутки возрастания и убывания.</li><li>Наибольшее и наименьшее значения, область значений.</li><li>Чётность.</li><li>График.</li></ol>
+      <p><b>15.</b> Исследуйте по тому же плану функцию y = −x² + 4 и постройте её график. Чем её свойства отличаются от свойств функции из задания 14?</p>
+      <p><b>16*.</b> а) При каких значениях a функция y = x² + ax + 4 не имеет нулей? б) При каком значении c наименьшее значение функции y = x² − 2x + c равно 5?</p>
+      <p class="note">Перед этим заданием полезно пройти тренажёры «Свойства функции по графику» и «Область определения».</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Математика с @natematica — тренажёры и задания для учеников 5–11 классов и студентов колледжа. Вопросы по заданиям — на занятии или в сообщениях.</div></footer>
+
+<script>
+{
+const LEVELS=[["all","Все"],["5-6","5–6 класс"],["7-9","7–9 класс и ОГЭ"],["10-11","10–11 класс и ЕГЭ"],["college","Колледж"]];
+const ITEMS=[
+ {id:"graph",kind:"Тренажёр",title:"Свойства функции по графику",text:"9 вопросов по одному графику: область определения и значений, нули, знаки, монотонность, чётность.",lv:["7-9","college"],tag:"9 класс · ОГЭ, задание 11"},
+ {id:"domain",kind:"Тренажёр",title:"Область определения функции",text:"6 функций: дроби, корни, корень в знаменателе. После каждого ответа — короткое объяснение.",lv:["7-9","10-11","college"],tag:"9–11 класс · колледж"},
+ {id:"fsu",kind:"Тренажёр",title:"Формулы сокращённого умножения",text:"12 заданий: раскрыть скобки, разложить на множители, посчитать в уме, найти пропуск.",lv:["7-9","college"],tag:"7 класс · повторение к ОГЭ"},
+ {id:"kruzhki",href:"kruzhki.html",kind:"Приложение",title:"Формулы в кружках",text:"Пошаговый тренажёр: выбери формулу, заполни зелёный и розовый кружки, посчитай. Три уровня, свои примеры, серия без ошибок.",lv:["7-9","college"],tag:"7 класс · формулы сокращённого умножения"},
+ {id:"hw-functions",kind:"Домашнее задание",hw:true,title:"Свойства функции",text:"16 заданий в пяти частях: от области определения до полного исследования квадратичной функции.",lv:["7-9"],tag:"9 класс"}
+];
+const L="АБВГ";
+const PX=[-6,-5,-3,-1,1,3,4,5,6],PY=[2,0,-3,0,3,0,-2,0,4];
+const TRAINERS={
+ graph:{title:"Свойства функции по графику",lead:"На рисунке изображён график функции y = f(x). Пользуйтесь им, чтобы ответить на вопросы.",fig:true,qs:[
+  ["Какова область определения функции?",["[−6; 6]","[−3; 4]","(−6; 6)","[−5; 5]"],0,"Проецируем график на ось x: от −6 до 6, оба конца закрашены, значит отрезок [−6; 6]."],
+  ["Какова область значений функции?",["[−6; 6]","[−3; 4]","[−3; 3]","[−2; 4]"],1,"Проецируем график на ось y: самая низкая точка −3 (при x = −3), самая высокая 4 (при x = 6)."],
+  ["Назовите все нули функции.",["−5; 3","−6; −1; 3; 6","−5; −1; 3; 5","−3; 1; 4"],2,"Нули — абсциссы точек, где график пересекает ось x: −5, −1, 3 и 5."],
+  ["На каких промежутках f(x) > 0?",["(−5; −1) и (3; 5)","[−6; −5), (−1; 3) и (5; 6]","[−6; −3] и [1; 4]","(−1; 3)"],1,"Ищем, где график выше оси x: от −6 до −5, от −1 до 3 и от 5 до 6. Нули в ответ не входят."],
+  ["На каких промежутках функция убывает?",["[−3; 1] и [4; 6]","[−6; −5] и [3; 5]","[−6; 1]","[−6; −3] и [1; 4]"],3,"Идём по графику слева направо: он опускается от x = −6 до −3 и от x = 1 до 4."],
+  ["Чему равно наибольшее значение функции?",["3","4","6","2"],1,"Самая высокая точка графика — правый конец (6; 4). Вершина при x = 1 ниже: там y = 3."],
+  ["Найдите f(1).",["0","2","3","1"],2,"Находим x = 1 на оси, поднимаемся до графика: это вершина, y = 3."],
+  ["Сколько решений имеет уравнение f(x) = 1?",["2","3","4","5"],2,"Проводим прямую y = 1: она пересекает график 4 раза — на [−6; −5], на (−1; 1), на (1; 3) и на (5; 6)."],
+  ["Является ли функция чётной или нечётной?",["Чётная","Нечётная","Ни чётная, ни нечётная","И чётная, и нечётная"],2,"График не симметричен ни относительно оси y, ни относительно начала координат. Например, f(−1) = 0, а f(1) = 3."]
+ ]},
+ fsu:{title:"Формулы сокращённого умножения",lead:"Выберите верный ответ. Если ошиблись, прочитайте объяснение: там напомнена нужная формула.",fig:false,qs:[
+  ["Раскройте скобки:|(a + b)²",["a² + b²","a² + 2ab + b²","a² + ab + b²","a² − 2ab + b²"],1,"Квадрат суммы: (a + b)² = a² + 2ab + b². Удвоенное произведение 2ab забывают чаще всего."],
+  ["Раскройте скобки:|(x − 3)²",["x² − 9","x² − 3x + 9","x² − 6x + 9","x² + 6x − 9"],2,"Квадрат разности: (a − b)² = a² − 2ab + b². Здесь 2 · x · 3 = 6x, а 3² = 9."],
+  ["Раскройте скобки:|(2a + 5)²",["4a² + 20a + 25","4a² + 10a + 25","2a² + 20a + 25","4a² + 25"],0,"(2a)² = 4a², удвоенное произведение 2 · 2a · 5 = 20a, 5² = 25."],
+  ["Выполните умножение:|(m − 4)(m + 4)",["m² − 8m + 16","m² − 16","m² + 16","16 − m²"],1,"Разность квадратов: (a − b)(a + b) = a² − b². Значит m² − 4² = m² − 16."],
+  ["Разложите на множители:|49 − y²",["(7 − y)²","(49 − y)(49 + y)","(y − 7)(y + 7)","(7 − y)(7 + y)"],3,"49 = 7², поэтому 7² − y² = (7 − y)(7 + y). Вариант (y − 7)(y + 7) даёт y² − 49 — знак другой."],
+  ["Сверните в квадрат:|x² + 10x + 25",["(x + 5)²","(x + 25)²","(x − 5)²","(x + 5)(x − 5)"],0,"25 = 5², а 10x = 2 · x · 5. Это квадрат суммы: (x + 5)²."],
+  ["Раскройте скобки:|(a − b)³",["a³ − b³","a³ − 3a²b + 3ab² − b³","a³ − 3ab + b³","a³ + 3a²b − 3ab² − b³"],1,"Куб разности: (a − b)³ = a³ − 3a²b + 3ab² − b³. Знаки чередуются: плюс, минус, плюс, минус."],
+  ["Разложите на множители:|a³ + 8",["(a + 2)³","(a + 2)(a² + 2a + 4)","(a + 2)(a² − 2a + 4)","(a − 2)(a² + 2a + 4)"],2,"Сумма кубов: a³ + b³ = (a + b)(a² − ab + b²). Здесь 8 = 2³, поэтому (a + 2)(a² − 2a + 4)."],
+  ["Вычислите удобным способом:|101²",["10101","10201","10021","10001"],1,"101² = (100 + 1)² = 10000 + 200 + 1 = 10201."],
+  ["Вычислите удобным способом:|52 · 48",["2496","2500","2504","2404"],0,"52 · 48 = (50 + 2)(50 − 2) = 50² − 2² = 2500 − 4 = 2496."],
+  ["Упростите выражение:|(x + 2)² − (x − 2)²",["0","8","8x","2x² + 8"],2,"(x² + 4x + 4) − (x² − 4x + 4) = 8x. Или по разности квадратов: (2x) · 4 = 8x."],
+  ["Что нужно вписать вместо звёздочки?|(3x − *)² = 9x² − 12xy + 4y²",["4y","2y²","6y","2y"],3,"4y² = (2y)², и проверка: 2 · 3x · 2y = 12xy. Значит вместо звёздочки 2y."]
+ ]},
+ domain:{title:"Область определения функции",lead:"Выберите область определения. Помните: делить на ноль нельзя, под корнем чётной степени — неотрицательное число.",fig:false,qs:[
+  ["Найдите область определения функции|y = 7 / (x + 5)",["x ≠ 5","x > −5","x ≠ −5","все числа"],2,"Знаменатель не равен нулю: x + 5 ≠ 0, значит x ≠ −5."],
+  ["Найдите область определения функции|y = √(x − 3)",["x ≥ 3","x > 3","x ≥ −3","x ≤ 3"],0,"Под корнем неотрицательное число: x − 3 ≥ 0, значит x ≥ 3. Значение x = 3 подходит: √0 = 0."],
+  ["Найдите область определения функции|y = (x − 2) / (x² − 16)",["x ≠ 2","x ≠ 4","x ≠ 16","x ≠ ±4"],3,"x² − 16 ≠ 0, то есть x² ≠ 16, значит x ≠ 4 и x ≠ −4. Числитель ограничений не даёт."],
+  ["Найдите область определения функции|y = √(10 − 2x)",["x ≥ 5","x ≤ 5","x < 5","x ≤ 10"],1,"10 − 2x ≥ 0, отсюда −2x ≥ −10. Делим на −2 и меняем знак: x ≤ 5."],
+  ["Найдите область определения функции|y = 1 / √(x + 4)",["x ≥ −4","x ≠ −4","x > −4","x > 4"],2,"Корень стоит в знаменателе, поэтому подкоренное выражение строго больше нуля: x + 4 > 0, x > −4."],
+  ["Найдите область определения функции|y = 2x + 9",["x ≠ −4,5","все действительные числа","x ≥ −4,5","x > 0"],1,"Это линейная функция: нет ни дробей, ни корней, поэтому x может быть любым числом."]
+ ]}
+};
+function pchip(x,y){const n=x.length,h=[],d=[],m=new Array(n).fill(0);for(let i=0;i<n-1;i++){h[i]=x[i+1]-x[i];d[i]=(y[i+1]-y[i])/h[i]}
+ for(let i=1;i<n-1;i++){if(d[i-1]*d[i]>0){const w1=2*h[i]+h[i-1],w2=h[i]+2*h[i-1];m[i]=(w1+w2)/(w1/d[i-1]+w2/d[i])}}
+ const end=(h0,h1,d0,d1)=>{let s=((2*h0+h1)*d0-h0*d1)/(h0+h1);if(Math.sign(s)!==Math.sign(d0))s=0;else if(Math.sign(d0)!==Math.sign(d1)&&Math.abs(s)>Math.abs(3*d0))s=3*d0;return s};
+ m[0]=end(h[0],h[1],d[0],d[1]);m[n-1]=end(h[n-2],h[n-3],d[n-2],d[n-3]);
+ return t=>{let i=0;while(i<n-2&&t>x[i+1])i++;const s=(t-x[i])/h[i],s2=s*s,s3=s2*s;return (2*s3-3*s2+1)*y[i]+(s3-2*s2+s)*h[i]*m[i]+(-2*s3+3*s2)*y[i+1]+(s3-s2)*h[i]*m[i+1]}}
+function graphSVG(px,py,o){const u=o.u,x0=o.x0,x1=o.x1,y0=o.y0,y1=o.y1,W=(x1-x0)*u,H=(y1-y0)*u,X=v=>(v-x0)*u,Y=v=>(y1-v)*u,f=pchip(px,py);let g="";
+ for(let v=Math.ceil(x0);v<=x1;v++)g+=`<line x1="${X(v)}" y1="0" x2="${X(v)}" y2="${H}" stroke="var(--grid)" stroke-width="1.5"/>`;
+ for(let v=Math.ceil(y0);v<=y1;v++)g+=`<line x1="0" y1="${Y(v)}" x2="${W}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1.5"/>`;
+ g+=`<defs><marker id="ar${o.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>`;
+ g+=`<line x1="0" y1="${Y(0)}" x2="${W-4}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar${o.id})"/><line x1="${X(0)}" y1="${H}" x2="${X(0)}" y2="4" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar${o.id})"/>`;
+ let p="";const a=px[0],b=px[px.length-1];for(let i=0;i<=240;i++){const t=a+(b-a)*i/240;p+=(i?"L":"M")+X(t).toFixed(1)+" "+Y(f(t)).toFixed(1)}
+ g+=`<path d="${p}" fill="none" stroke="var(--pen)" stroke-width="${o.sw}" stroke-linecap="round" class="${o.anim?"draw":""}" pathLength="1000" style="--len:1000"/>`;
+ if(o.ends)g+=`<circle cx="${X(a)}" cy="${Y(f(a))}" r="6" fill="var(--pen)"/><circle cx="${X(b)}" cy="${Y(f(b))}" r="6" fill="var(--pen)"/>`;
+ const t=`font-family="Golos Text,sans-serif" font-size="${o.fs}" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="5"`;
+ g+=`<text x="${X(0)-o.fs*0.75}" y="${Y(0)+o.fs*1.15}" ${t}>0</text><text x="${X(1)-o.fs*0.3}" y="${Y(0)+o.fs*1.15}" ${t}>1</text><text x="${X(0)+o.fs*0.35}" y="${Y(1)+o.fs*0.35}" ${t}>1</text>`;
+ g+=`<text x="${W-o.fs*0.9}" y="${Y(0)+o.fs*1.2}" ${t} font-style="italic">x</text><text x="${X(0)+o.fs*0.45}" y="${o.fs*1.05}" ${t} font-style="italic">y</text>`;
+ return {g,W,H}}
+const hero=graphSVG([-6,-4.5,-2,0.5,3,5.2,6.4],[-1.5,2.4,-1,3.2,-0.6,2.6,1.2],{u:40,x0:-7.5,x1:7.5,y0:-4,y1:6,sw:4,fs:20,anim:true,id:"h"});
+const hs=document.getElementById("hero-svg");hs.setAttribute("viewBox",`0 0 ${hero.W} ${hero.H}`);hs.innerHTML=hero.g;
+const tg=graphSVG(PX,PY,{u:44,x0:-7.5,x1:7.5,y0:-4.5,y1:5.6,sw:4,fs:22,ends:true,id:"t"});
+const ts=document.getElementById("t-svg");ts.setAttribute("viewBox",`0 0 ${tg.W} ${tg.H}`);ts.innerHTML=tg.g;
+let level="all";try{level=localStorage.getItem("mt-level")||"all"}catch(e){}
+const chips=document.getElementById("chips");
+function renderChips(){chips.innerHTML=LEVELS.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${k===level}">${n}</button>`).join("")}
+function renderList(){const it=ITEMS.filter(i=>level==="all"||i.lv.includes(level)),nm=LEVELS.find(l=>l[0]===level)[1];
+ document.getElementById("list-title").textContent=level==="all"?"Все материалы":nm;
+ document.getElementById("list").innerHTML=it.length?it.map(i=>`<a class="card" href="${i.href||"#"+i.id}"><span class="kind${i.hw?" hw":""}">${i.kind}</span><h3>${i.title}</h3><p>${i.text}</p><span class="tag">${i.tag}</span><span class="go">${i.href?"Открыть приложение →":i.hw?"Открыть задание →":"Начать тренажёр →"}</span></a>`).join(""):`<div class="empty">Для этого уровня материалы пока не добавлены. Загляните в раздел «Все».</div>`}
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;level=b.dataset.k;try{localStorage.setItem("mt-level",level)}catch(e){}renderChips();renderList()});
+let T=null,st=null;const body=document.getElementById("t-body");
+function startTrainer(id){T=TRAINERS[id];st={i:0,ans:[]};document.getElementById("t-title").textContent=T.title;document.getElementById("t-lead").textContent=T.lead;
+ document.getElementById("t-fig").style.display=T.fig?"":"none";document.getElementById("t-grid").classList.toggle("nofig",!T.fig);renderQ()}
+function renderQ(){const [q,opts]=T.qs[st.i],n=T.qs.length,[qt,qf]=q.split("|");
+ body.innerHTML=`<div class="meta"><span>Вопрос ${st.i+1} из ${n}</span><span>Верно: ${st.ans.filter(Boolean).length}</span></div><div class="bar"><span style="width:${st.i/n*100}%"></span></div>
+ <p class="q">${qf?qt+"<br><span class=\"formula\">"+qf+"</span>":qt}</p><div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o}</span></button>`).join("")}</div><div class="fb" id="fb"></div><div class="row" id="nx"></div>`}
+body.addEventListener("click",e=>{const o=e.target.closest(".opt");if(o&&!o.disabled){const [,,r,ex]=T.qs[st.i],k=+o.dataset.k,ok=k===r;st.ans.push(ok);
+  body.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.k===r)b.classList.add("right")});if(!ok)o.classList.add("wrong");
+  const fb=document.getElementById("fb");fb.className="fb on "+(ok?"ok":"no");fb.innerHTML=`<b>${ok?"Верно!":"Не совсем."}</b> ${ex}`;
+  const last=st.i===T.qs.length-1;document.getElementById("nx").innerHTML=`<button class="btn" id="next">${last?"Посмотреть результат":"Следующий вопрос →"}</button>`;document.getElementById("next").focus();return}
+ if(e.target.id==="next"){st.i++;st.i<T.qs.length?renderQ():renderRes();return}
+ if(e.target.id==="again"){st={i:0,ans:[]};renderQ()}});
+function renderRes(){const n=T.qs.length,c=st.ans.filter(Boolean).length,msg=c===n?"Отлично, все ответы верные!":c>=n*0.7?"Хороший результат. Посмотрите, где были ошибки.":"Стоит повторить тему и пройти тренажёр ещё раз.";
+ body.innerHTML=`<div class="result"><div class="hand">ваш результат</div><div class="score">${c} из ${n}</div><p class="lead" style="margin:10px auto">${msg}</p>
+ <div class="row" style="justify-content:center"><button class="btn" id="again">Пройти ещё раз</button><a class="btn ghost" href="#home" style="display:inline-flex;align-items:center;text-decoration:none">Другие материалы</a></div>
+ <ul class="review">${T.qs.map((q,i)=>`<li class="${st.ans[i]?"":"x"}">${st.ans[i]?"✓":"✗"} ${i+1}. ${q[0].includes("|")?q[0].split("|")[1]:q[0]} — ответ: <b>${q[1][q[2]]}</b></li>`).join("")}</ul></div>`}
+function route(){const h=location.hash.slice(1)||"home";document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+ if(TRAINERS[h]){document.getElementById("v-trainer").classList.add("on");startTrainer(h)}else if(h==="hw-functions"){document.getElementById("v-hw-functions").classList.add("on")}else{document.getElementById("v-home").classList.add("on")}
+ window.scrollTo(0,0)}
+renderChips();renderList();route();window.addEventListener("hashchange",route);
+}
+</script>
+</body>
+</html>
