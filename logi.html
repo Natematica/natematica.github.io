@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Логарифмы в кружках</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap">
+<style>
+/* Layout: one column on graph paper — header, controls, own-example form, one task card that walks through the steps */
+:root {
+  --paper: #f7f9fc; --grid: #dfe6f1; --card: #ffffff; --line: #d3dcea;
+  --ink: #1d3474; --ink-soft: #5b6a8f;
+  --green: #5fae32; --green-bg: #eef7e7; --pink: #e48585; --pink-bg: #fcefef;
+  --blue: #4f86d9; --blue-bg: #eaf2fd; --violet: #9b6fd6; --violet-bg: #f3edfc;
+  --ok: #2f8a4c; --err: #c0392b; --err-bg: #fdf0ee;
+  --hint-bg: #fff8e1; --hint-line: #e9c96a;
+  --f-hand: "Caveat", "Comic Sans MS", cursive;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121827; --grid: #1d2538; --card: #182033; --line: #2a3550;
+    --ink: #cfdbff; --ink-soft: #8d9cc2; --green: #8fd162; --green-bg: #1c2b1f;
+    --pink: #f2a2a2; --pink-bg: #2f1f25; --blue: #7fb0ff; --blue-bg: #1b2742;
+    --violet: #c29cff; --violet-bg: #2a2140; --ok: #6fd08f; --err: #ff8a7a; --err-bg: #3a1f1f;
+    --hint-bg: #2c2717; --hint-line: #8a7433; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5; min-height: 100vh;
+}
+[hidden] { display: none !important; }
+.wrap {
+  max-width: 780px; margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(40px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column; gap: 16px;
+}
+.home { align-self: flex-start; font-weight: 700; color: var(--ink-soft); text-decoration: none; padding: 6px 0; }
+.home:hover { color: var(--ink); }
+header { display: flex; flex-direction: column; gap: 4px; }
+h1 { font-family: var(--f-hand); font-weight: 700; font-size: clamp(36px, 8vw, 48px); line-height: 1; margin: 0; text-wrap: balance; }
+h1 .g { color: var(--green); } h1 .p { color: var(--pink); }
+.sub { color: var(--ink-soft); margin: 0; }
+
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { font: inherit; font-weight: 700; font-size: 14px; color: var(--ink-soft); background: none; border: 0; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+.stats { display: flex; gap: 14px; font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.stats b { color: var(--ink); font-size: 16px; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+.own { display: flex; flex-direction: column; gap: 6px; }
+.own label, .task-label, .rlab { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.ownrow { display: flex; gap: 8px; }
+.ownrow input { flex: 1; min-width: 0; font: inherit; font-size: 17px; font-weight: 600; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 12px; }
+.ownrow input:focus { outline: 0; border-color: var(--ink); }
+.ownmsg { font-size: 15px; color: var(--err); background: var(--err-bg); border-radius: 8px; padding: 8px 12px; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 1px 0 var(--line), 0 8px 24px -16px rgba(29, 52, 116, .35); }
+.card-head { display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: space-between; align-items: center; }
+.steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; font-size: 13px; font-weight: 700; }
+.steps li { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); white-space: nowrap; }
+.steps li.now { border-color: var(--ink); color: var(--ink); }
+.steps li.done { background: var(--green-bg); border-color: var(--green); color: var(--ok); }
+.link { font: inherit; font-size: 14px; color: var(--ink-soft); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 2px; }
+.card-body { display: flex; flex-direction: column; gap: 16px; }
+.task-label { margin: 0 0 4px; }
+.task { font-size: clamp(24px, 6.4vw, 36px); font-weight: 700; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+i { font-style: italic; font-weight: 600; }
+sup, sub { font-size: .62em; line-height: 0; }
+.ss { display: inline-flex; flex-direction: column; vertical-align: middle; font-size: .62em; line-height: 1.05; margin: 0 .05em; }
+.ss sup, .ss sub { font-size: 1em; line-height: 1.05; position: static; }
+.prompt { margin: 0; font-size: 17px; max-width: 64ch; }
+
+/* Templates: circles = base / exponent, boxes = arguments */
+.tplwrap { overflow-x: auto; padding: 8px 2px 12px; }
+.tpl { font-size: clamp(18px, 4.4vw, 27px); display: inline-flex; flex-wrap: wrap; align-items: center; gap: .16em; row-gap: .5em; font-weight: 600; }
+.tpl .op { padding: 0 .14em; }
+.br { font-family: var(--f-hand); font-size: 1.6em; line-height: 1; font-weight: 500; }
+.lsub { display: inline-flex; font-size: .66em; align-self: flex-end; margin: 0 .1em -.45em -.05em; }
+.lsup { display: inline-flex; font-size: .66em; align-self: flex-start; margin: -.55em 0 0 .05em; }
+.c { display: inline-flex; align-items: center; justify-content: center; min-width: 2.2em; height: 1.85em; padding: 0 .5em; border: 2.5px solid; border-radius: 50%; font-weight: 700; white-space: nowrap; }
+.c.g { border-color: var(--green); background: var(--green-bg); }
+.c.p { border-color: var(--pink); background: var(--pink-bg); }
+.c.empty { background: transparent; }
+.c.empty.g { transform: rotate(-6deg); } .c.empty.p { transform: rotate(5deg); }
+.c.bad { border-style: dashed; border-color: var(--err); }
+.c:focus-within { box-shadow: 0 0 0 4px var(--grid); }
+.c input { font: inherit; font-weight: 700; color: var(--ink); background: transparent; border: 0; outline: 0; text-align: center; width: 2ch; min-width: 2ch; padding: 0; }
+.mir { min-width: .6em; color: var(--ink-soft); }
+.bx { display: inline-flex; align-items: center; justify-content: center; padding: 0 .35em; min-height: 1.6em; border: 2.5px solid var(--blue); background: var(--blue-bg); border-radius: .35em; font-weight: 700; white-space: nowrap; }
+.bx.v { border-color: var(--violet); background: var(--violet-bg); }
+.bx.empty { background: transparent; min-width: 2.2em; transform: rotate(-3deg); }
+.bx.v.empty { transform: rotate(3deg); }
+
+.choices { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.choice { font: inherit; color: var(--ink); text-align: left; cursor: pointer; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.choice:hover { border-color: var(--ink); }
+.choice.wrong { border-color: var(--err); background: var(--err-bg); }
+.choice .name { font-weight: 800; }
+.choice .name span { font-family: var(--f-hand); font-size: 1.5em; margin-right: 6px; }
+.choice .tpl { font-size: clamp(13px, 3.4vw, 20px); }
+.brk { flex-basis: 100%; height: 0; }
+.nl { flex-basis: 100%; height: .35em; }
+@media (min-width: 700px) { .brk { display: none; } .choices { grid-template-columns: 1fr 1fr; } }
+
+.calc { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: clamp(18px, 4.8vw, 25px); font-weight: 600; }
+.row .op { color: var(--ink-soft); }
+.cin { font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 2px solid var(--line); border-radius: 10px; padding: 2px 10px; width: 4.6em; max-width: 100%; }
+.cin:focus { outline: 0; border-color: var(--ink); }
+.cin.ok { border-color: var(--ok); }
+.cin.wide { width: 7.5em; }
+.hl { border: 2px solid var(--blue); border-radius: .3em; padding: 0 .12em; }
+.hl.v { border-color: var(--violet); }
+.author { margin-top: 12px !important; }
+.cin.badi { border-color: var(--err); }
+.mark { font-weight: 800; color: var(--ok); }
+.rowhint { font-size: 15px; color: var(--err); margin-top: 4px; }
+.rowhint:empty { display: none; }
+.rlab { margin-bottom: 2px; }
+.powx { display: inline-flex; align-items: flex-start; padding-top: .55em; }
+.powx .c.p { font-size: .62em; margin: -.9em 0 0 .08em; }
+
+.cands { display: flex; flex-direction: column; gap: 10px; }
+.cand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; }
+.cand.good { border-color: var(--ok); background: var(--green-bg); }
+.cand.bad { border-color: var(--err); background: var(--err-bg); }
+.cand .cv { font-size: clamp(19px, 5vw, 24px); font-weight: 700; }
+.pick { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.pick button { font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 14px; }
+.pick button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.odzline { font-size: 18px; font-weight: 700; }
+
+.keys { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-soft); flex-wrap: wrap; }
+.key { font: inherit; font-weight: 800; font-size: 18px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; min-width: 40px; height: 36px; cursor: pointer; }
+
+.hint { background: var(--hint-bg); border-left: 4px solid var(--hint-line); border-radius: 8px; padding: 10px 14px; font-size: 16px; display: flex; flex-direction: column; gap: 4px; }
+.hint strong { font-family: var(--f-hand); font-size: 22px; line-height: 1; }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; background: var(--ink); color: var(--card); border: 0; border-radius: 12px; padding: 11px 22px; }
+.btn:active { transform: translateY(1px); }
+
+.praise { font-family: var(--f-hand); font-size: 32px; font-weight: 700; color: var(--ok); line-height: 1; margin: 0; }
+.recap { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; font-size: 17px; }
+.answer { font-size: clamp(20px, 5.4vw, 28px); font-weight: 700; }
+.foot { font-size: 14px; color: var(--ink-soft); max-width: 64ch; }
+.foot p { margin: 0 0 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .card-body { animation: rise .25s ease-out; }
+  @keyframes rise { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="index.html">← Математика с @natematica</a>
+  <header>
+    <h1>Логарифмы в <span class="g">кру</span><span class="p">жках</span></h1>
+    <p class="sub">Тренажёр логарифмических уравнений</p>
+  </header>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Уровень">
+      <button data-level="1">Уровень 1</button>
+      <button data-level="2">2</button>
+      <button data-level="3">3</button>
+    </div>
+    <div class="stats" aria-live="polite">
+      <span>Решено: <b id="st-solved">0</b></span>
+      <span>Серия: <b id="st-streak">0</b></span>
+      <span>Рекорд: <b id="st-best">0</b></span>
+    </div>
+  </div>
+
+  <form class="own" id="ownForm" autocomplete="off">
+    <label for="ownIn">Свой пример</label>
+    <div class="ownrow">
+      <input id="ownIn" placeholder="например, log2(x − 3) = 4" autocapitalize="off" spellcheck="false">
+      <button class="btn" type="submit">Решать</button>
+    </div>
+    <div class="ownmsg" id="ownMsg" hidden></div>
+  </form>
+
+  <main class="card" id="card"></main>
+
+  <div class="foot">
+    <p><b>Тип I:</b> log<sub>a</sub>(kx + c) = b. <b>Тип II:</b> log<sub>a</sub>(kx + c) = log<sub>a</sub>(mx + d).</p>
+    <p><b>Уровень 1:</b> log₂(x − 3) = 4, lg(2x + 1) = lg(x + 5). <b>Уровень 2:</b> коэффициенты при x, нулевая степень, посторонние корни. <b>Уровень 3:</b> отрицательные степени (дробные ответы), бо́льшие коэффициенты, чаще встречается «корней нет».</p>
+    <p>Дробь пиши как <b>1/4</b>, минус — с клавиатуры или кнопкой <b>−</b>. Можно писать степенью: <b>2^5</b>. Серия растёт, если уравнение решено без ошибок.</p>
+    <p><b>Свой пример:</b> log2(x − 3) = 4 · log3(2x + 1) = −1 · lg(2x + 1) = lg(x + 5). Под логарифмом — выражение вида kx + c.</p>
+    <p class="author">Автор: Короткова Н.М. (@natematica)</p>
+  </div>
+</div>
+
+<script>
+// ---------- rationals ----------
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; }
+function R(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; return { n: n / g, d: d / g }; }
+const toR = x => typeof x === 'number' ? R(x) : x;
+const radd = (a, b) => R(a.n * b.d + b.n * a.d, a.d * b.d);
+const rsub = (a, b) => R(a.n * b.d - b.n * a.d, a.d * b.d);
+const rmul = (a, b) => R(a.n * b.n, a.d * b.d);
+const rdiv = (a, b) => R(a.n * b.d, a.d * b.n);
+const rneg = a => R(-a.n, a.d);
+const rcmp = (a, b) => a.n * b.d - b.n * a.d;
+const req = (a, b) => a.n === b.n && a.d === b.d;
+const rmax = (a, b) => rcmp(a, b) >= 0 ? a : b;
+const rmin = (a, b) => rcmp(a, b) <= 0 ? a : b;
+function rpow(a, b) { const p = Math.pow(a, Math.abs(b)); return b >= 0 ? R(p) : R(1, p); }
+function isqrt(n) { if (n < 0) return null; const r = Math.round(Math.sqrt(n)); return r * r === n ? r : null; }
+function quadRoots(A, B, C) {
+  const D = B * B - 4 * A * C; const s = isqrt(D);
+  if (s === null) return null;
+  if (D === 0) return [R(-B, 2 * A)];
+  return [R(-B - s, 2 * A), R(-B + s, 2 * A)].sort(rcmp);
+}
+
+// ---------- display ----------
+const sn = n => n < 0 ? '−' + (-n) : '' + n;
+function numH(r) { r = toR(r); const s = r.n < 0 ? '−' : ''; const a = Math.abs(r.n); return r.d === 1 ? s + a : `${s}${a}/${r.d}`; }
+function lin(f) { return '<span>' + linRaw(f) + '</span>'; }
+function linRaw(f) { let s = (f.k === 1 ? '' : f.k) + '<i>x</i>'; if (f.c > 0) s += ' + ' + f.c; else if (f.c < 0) s += ' − ' + (-f.c); return s; }
+const linVal = (f, x) => radd(rmul(R(f.k), x), R(f.c));
+const logH = (a, inner) => a === 10 ? `lg(${inner})` : `log<sub>${a}</sub>(${inner})`;
+const logX = a => a === 10 ? 'lg <i>x</i>' : `log<sub>${a}</sub> <i>x</i>`;
+const logQ = a => a === 10 ? 'lg<sup>2</sup> <i>x</i>' : `log<span class="ss"><sup>2</sup><sub>${a}</sub></span> <i>x</i>`;
+const coefTerm = (B, body) => B === 0 ? '' : ` ${B > 0 ? '+' : '−'} ${Math.abs(B) === 1 ? '' : Math.abs(B)}${body}`;
+const constTerm = C => C === 0 ? '' : ` ${C > 0 ? '+' : '−'} ${Math.abs(C)}`;
+const pw = (a, b) => `${a}<sup>${sn(b)}</sup>`;
+const quadX = () => `${T.A === 1 ? '' : T.A}<i>x</i><sup>2</sup>${coefTerm(T.B, '<i>x</i>')}${constTerm(T.C)} = 0`;
+const quadT = () => `<i>t</i><sup>2</sup>${coefTerm(T.B, '<i>t</i>')}${constTerm(T.C)} = 0`;
+function esc(s) { return s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]); }
+
+const SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹', SUBD = '₀₁₂₃₄₅₆₇₈₉';
+function parseNum(raw) {
+  let s = raw.replace(/\s/g, '').replace(/[−–—]/g, '-').replace(/,/g, '.')
+    .replace(/½/g, '1/2').replace(/¼/g, '1/4').replace(/¾/g, '3/4').replace(/⅓/g, '1/3').replace(/⅔/g, '2/3')
+    .replace(/(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, m, r) => '^' + (m ? '-' : '') + [...r].map(ch => SUPD.indexOf(ch)).join(''));
+  let m = s.match(/^([+-]?)(\d+)\^\(?([+-]?\d+)\)?$/);
+  if (m) { const e = +m[3]; if (Math.abs(e) > 12) return null; const r = rpow(+m[2], e); return m[1] === '-' ? rneg(r) : r; }
+  m = s.match(/^([+-]?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/);
+  if (!m) return null;
+  let r;
+  if (m[2].includes('.')) { const dec = m[2].split('.')[1].length; r = R(Math.round(parseFloat(m[2]) * 10 ** dec), 10 ** dec); }
+  else r = R(parseInt(m[2], 10));
+  if (m[3]) { if (+m[3] === 0) return null; r = rdiv(r, R(+m[3])); }
+  return m[1] === '-' ? rneg(r) : r;
+}
+
+// ---------- generation ----------
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function nz(lo, hi) { let v; do v = ri(lo, hi); while (!v); return v; }
+const MAXB = { 2: 5, 3: 3, 5: 2, 10: 2 };
+
+function genI(level) {
+  const a = pick([2, 3, 5, 10]);
+  if (level === 3 && a <= 3 && Math.random() < .7) {
+    const b = -ri(1, a === 2 ? 3 : 2), k = pick([1, 1, 2]), c = nz(-6, 6);
+    return { type: 'I', a, b, f: { k, c } };
+  }
+  const b = ri(level === 1 ? 1 : 0, MAXB[a]);
+  const N = Math.pow(a, b);
+  if (level === 1) return { type: 'I', a, b, f: { k: 1, c: nz(-9, 9) } };
+  const k = ri(2, 5), x0 = ri(-5, 8);
+  return { type: 'I', a, b, f: { k, c: N - k * x0 } };
+}
+function genII(level) {
+  const a = pick([2, 3, 5, 10]);
+  let k1, k2, valid;
+  if (level === 1) { k1 = ri(2, 3); k2 = 1; valid = true; }
+  else if (level === 2) { k1 = ri(2, 4); k2 = ri(1, k1 - 1); valid = Math.random() < .6; }
+  else { k1 = ri(3, 7); k2 = ri(1, k1 - 1); valid = Math.random() < .5; }
+  const x0 = level === 3 ? ri(-8, 9) : ri(-4, 6), v = valid ? ri(1, level === 3 ? 20 : 12) : ri(-8, 0);
+  let f = { k: k1, c: v - k1 * x0 }, g = { k: k2, c: v - k2 * x0 };
+  if (Math.random() < .5) [f, g] = [g, f];
+  return { type: 'II', a, f, g };
+}
+const III_OPTS = [
+  [2, 2, [[1, 4]]], [2, 3, [[1, 8], [2, 4]]], [2, 4, [[1, 16], [2, 8]]], [2, 5, [[2, 16], [4, 8]]],
+  [3, 2, [[1, 9]]], [3, 3, [[1, 27], [3, 9]]], [5, 2, [[1, 25]]], [10, 1, [[1, 10], [2, 5]]], [10, 2, [[4, 25], [5, 20], [2, 50]]]
+];
+function genIII() {
+  const [a, b, pairs] = pick(III_OPTS); const [u, v] = pick(pairs);
+  const x1 = ri(-3, 6); let p = u - x1, q = v - x1;
+  if (Math.random() < .5) [p, q] = [q, p];
+  return { type: 'III', a, b, f: { k: 1, c: p }, g: { k: 1, c: q } };
+}
+const IV_RANGE = { 2: [-2, 4], 3: [-2, 3], 5: [-1, 2], 10: [-1, 3] };
+function genIV() {
+  const a = pick([2, 3, 5, 10]); const [lo, hi] = IV_RANGE[a];
+  const t1 = ri(lo, hi); let t2; do t2 = ri(lo, hi); while (t2 === t1);
+  return { type: 'IV', a, B: -(t1 + t2), C: t1 * t2 };
+}
+function genTask(level) {
+  const r = Math.random();
+  if (level === 1) return r < .55 ? genI(1) : genII(1);
+  if (level === 2) return r < .45 ? genI(2) : genII(2);
+  return r < .55 ? genI(3) : genII(3);
+}
+
+const STEPS = { I: ['type', 'circles', 'root', 'select'], II: ['type', 'root', 'select'], III: ['type', 'odz', 'circles', 'quad', 'select'], IV: ['type', 'odz', 'subst', 'back', 'select'] };
+const LABEL = { type: 'Тип', odz: 'ОДЗ', circles: 'Кружки', root: 'Корень', quad: 'Корни', subst: 'Замена', back: 'Обратно', select: 'Проверка' };
+const NAMES = { I: 'log = число', II: 'log = log', III: 'Сумма логарифмов', IV: 'Квадрат логарифма' };
+const bnd = f => R(-f.c, f.k);
+
+function buildTask(P) {
+  const t = { ...P, si: 0, errors: 0, sel: [], wrongChoice: null, steps: STEPS[P.type] };
+  if (P.type === 'I') {
+    t.N = rpow(P.a, P.b); t.bound = bnd(P.f); t.args = [P.f];
+    t.cands = [rdiv(rsub(t.N, R(P.f.c)), R(P.f.k))];
+  } else if (P.type === 'II') {
+    t.bound = rmax(bnd(P.f), bnd(P.g)); t.args = [P.f, P.g];
+    t.cands = [R(P.g.c - P.f.c, P.f.k - P.g.k)];
+  } else if (P.type === 'III') {
+    t.N = rpow(P.a, P.b); t.args = [P.f, P.g];
+    t.A = P.f.k * P.g.k; t.B = P.f.k * P.g.c + P.g.k * P.f.c; t.C = P.f.c * P.g.c - t.N.n;
+    t.bound = rmax(bnd(P.f), bnd(P.g)); t.cands = quadRoots(t.A, t.B, t.C);
+  } else {
+    t.A = 1; t.bound = R(0); t.args = [{ k: 1, c: 0 }];
+    t.t = quadRoots(1, P.B, P.C).map(r => r.n);
+    t.cands = t.t.map(x => rpow(P.a, x));
+  }
+  t.valid = t.cands.map(x => rcmp(x, t.bound) > 0);
+  return t;
+}
+
+// ---------- state ----------
+const S = { level: 1, solved: 0, streak: 0, best: 0 };
+try { Object.assign(S, JSON.parse(localStorage.getItem('log-circles') || '{}')); } catch (e) {}
+function save() { try { localStorage.setItem('log-circles', JSON.stringify(S)); } catch (e) {} }
+let T = null;
+function newTask() { T = buildTask(genTask(S.level)); render(); }
+
+function taskHtml() {
+  const { a } = T;
+  if (T.type === 'I') return `${logH(a, `<span class="hl">${lin(T.f)}</span>`)} = ${sn(T.b)}`;
+  if (T.type === 'II') return `${logH(a, `<span class="hl">${lin(T.f)}</span>`)} = ${logH(a, `<span class="hl v">${lin(T.g)}</span>`)}`;
+  if (T.type === 'III') return `${logH(a, lin(T.f))} + ${logH(a, lin(T.g))} = ${sn(T.b)}`;
+  return `${logQ(a)}${coefTerm(T.B, logX(a))}${constTerm(T.C)} = 0`;
+}
+function answerHtml() {
+  const v = T.cands.filter((_, i) => T.valid[i]);
+  if (!v.length) return 'корней нет';
+  if (v.length === 1) return `<i>x</i> = ${numH(v[0])}`;
+  return `<i>x</i><sub>1</sub> = ${numH(v[0])}, &nbsp;<i>x</i><sub>2</sub> = ${numH(v[1])}`;
+}
+
+// ---------- templates ----------
+const op = x => (x === '⇒' ? '<span class="brk"></span>' : '') + `<span class="op">${x}</span>`;
+const br = x => `<span class="br">${x}</span>`;
+const lsub = x => `<span class="lsub">${x}</span>`, lsup = x => `<span class="lsup">${x}</span>`;
+const TPL = {
+  I: (g, p, F) => `log${lsub(g(0))}${br('(')}${F(0)}${br(')')}${op('=')}${p(0)}<span class="nl"></span>${F(1)}${op('=')}${g(1)}${lsup(p(1))}`,
+  II: (g, p, F, G) => `log${lsub(g(0))}${br('(')}${F(0)}${br(')')}${op('=')}log${lsub(g(1))}${br('(')}${G(0)}${br(')')}${op('⇒')}${F(1)}${op('=')}${G(1)}`,
+  III: (g, p, F, G) => `log${lsub(g(0))}${br('(')}${F(0)}${br(')')}${op('+')}log${lsub(g(1))}${br('(')}${G(0)}${br(')')}${op('=')}${p(0)}${op('⇒')}${F(1)}${op('·')}${G(1)}${op('=')}${g(2)}${lsup(p(1))}`,
+  IV: g => `${br('(')}log${lsub(g(0))}<i>x</i>${br(')')}<sup>2</sup>${op('+')}<i>p</i>·log${lsub(g(1))}<i>x</i>${op('+')}<i>q</i>${op('=')}0${op('⇒')}<i>t</i>${op('=')}log${lsub(g(2))}<i>x</i>:${op('')}<i>t</i><sup>2</sup>${op('+')}<i>pt</i>${op('+')}<i>q</i>${op('=')}0`
+};
+const EMPTY = { g: () => '<span class="c g empty"></span>', p: () => '<span class="c p empty"></span>', F: () => '<span class="bx empty"></span>', G: () => '<span class="bx v empty"></span>' };
+function filled() {
+  return { g: () => `<span class="c g">${T.a}</span>`, p: () => `<span class="c p">${sn(T.b)}</span>`,
+           F: () => `<span class="bx">${lin(T.f)}</span>`, G: () => `<span class="bx v">${T.g ? lin(T.g) : ''}</span>` };
+}
+function withInputs() {
+  const f = filled();
+  const ci = (c, label) => i => i === 0
+    ? `<span class="c ${c}" id="circ-${c}"><input id="in-${c}" data-c="${c}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${label}"></span>`
+    : `<span class="c ${c}"><span class="mir m${c}"></span></span>`;
+  return { ...f, g: ci('g', 'Зелёный кружок: основание'), p: ci('p', 'Розовый кружок: показатель') };
+}
+const tplHtml = r => TPL[T.type](r.g, r.p, r.F, r.G);
+
+// ---------- rendering ----------
+const card = document.getElementById('card');
+const $ = id => document.getElementById(id);
+const inp = id => `<input class="cin" id="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ответ">`;
+const hintRow = row => `<div class="rowhint" id="rh-${row}"></div>`;
+const KEYS = `<div class="keys">Ввод: <button class="key" data-key="−" aria-label="Минус">−</button><button class="key" data-key="/" aria-label="Дробь">/</button><span>дробь — 1/4, степень — 2^5</span></div>`;
+
+function stepBody(st) {
+  const a = T.a;
+  if (st === 'type') return {
+    prompt: 'Какой это тип уравнения?',
+    body: `<div class="choices">${['I', 'II'].map(t => `
+      <button class="choice${T.wrongChoice === t ? ' wrong' : ''}" data-choose="${t}">
+        <span class="name"><span>${t}</span>${NAMES[t]}</span>
+        <span class="tpl">${TPL[t](EMPTY.g, EMPTY.p, EMPTY.F, EMPTY.G)}</span>
+      </button>`).join('')}</div>`
+  };
+  if (st === 'odz') {
+    let rows;
+    if (T.type === 'IV') rows = `<div><div class="rlab">Под логарифмом стоит сам x</div><div class="row"><i>x</i><span>&gt;</span>${inp('odz-0')}</div>${hintRow('odz-0')}</div>`;
+    else {
+      rows = T.args.map((f, i) => `<div><div class="rlab">${T.args.length > 1 ? (i ? 'Второй' : 'Первый') + ' логарифм' : 'Аргумент логарифма'}</div>
+        <div class="row"><span class="bx${i ? ' v' : ''}">${lin(f)}</span><span>&gt; 0</span><span class="op">⇒</span><i>x</i><span>&gt;</span>${inp('odz-' + i)}</div>${hintRow('odz-' + i)}</div>`).join('');
+      if (T.args.length > 1) rows += `<div><div class="rlab">Оба условия сразу</div><div class="row"><i>x</i><span>&gt;</span>${inp('odz-all')}</div>${hintRow('odz-all')}</div>`;
+    }
+    return { prompt: 'Сначала ОДЗ: под логарифмом может стоять только положительное число.', body: `<div class="calc">${rows}</div>${KEYS}`, check: true };
+  }
+  if (st === 'circles') {
+    const p = T.type === 'I'
+      ? 'Логарифм — это показатель степени. Зелёный кружок — основание, розовый — число справа. Заполни их и посчитай степень.'
+      : 'Сумма логарифмов с одинаковым основанием равна логарифму произведения. Заполни кружки и посчитай степень.';
+    return {
+      prompt: p + (a === 10 ? ' Напомню: lg — это логарифм по основанию 10.' : ''),
+      body: `<div class="tplwrap"><div class="tpl">${tplHtml(withInputs())}</div></div>
+        <div class="calc"><div><div class="rlab">Посчитай степень</div><div class="row"><span class="powx"><span class="c g"><span class="mir mg"></span></span><span class="c p"><span class="mir mp"></span></span></span><span>=</span>${inp('pow')}</div>${hintRow('pow')}</div></div>${KEYS}`,
+      check: true
+    };
+  }
+  if (st === 'root') {
+    const eq = T.type === 'I' ? `<span class="bx">${lin(T.f)}</span><span>=</span><span>${numH(T.N)}</span>` : `<span class="bx">${lin(T.f)}</span><span>=</span><span class="bx v">${lin(T.g)}</span>`;
+    const side = (sd, id) => sd.fixed !== undefined ? `<span>${sd.fixed}</span>` : `<input class="cin wide" id="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ответ">`;
+    const rows = linPlan().rows.map(r => `<div><div class="rlab">${r.lab}</div><div class="row">${side(r.L, r.id + 'L')}<span>=</span>${side(r.R, r.id + 'R')}</div>${hintRow(r.id)}</div>`).join('');
+    return {
+      prompt: T.type === 'I'
+        ? 'Осталось линейное уравнение. Решай по строчкам, как в тетради.'
+        : 'Основания одинаковые — значит, равны и выражения под логарифмами. Решай по строчкам: иксы — влево, числа — вправо.',
+      body: `<div class="calc"><div class="row">${eq}</div>${rows}</div>${KEYS}`, check: true
+    };
+  }
+  if (st === 'quad') {
+    return {
+      prompt: 'Раскрой скобки, перенеси всё влево и реши квадратное уравнение.',
+      body: `<div class="calc"><div class="row"><span>(${lin(T.f)})(${lin(T.g)})</span><span>=</span><span>${numH(T.N)}</span></div>
+        <div><div class="rlab">Квадратное уравнение</div><div class="row"><span>${T.A === 1 ? '' : T.A}<i>x</i><sup>2</sup> +</span>${inp('qb')}<i>x</i><span>+</span>${inp('qc')}<span>= 0</span></div>${hintRow('q')}</div>
+        <div><div class="rlab">Корни (в любом порядке)</div><div class="row"><span><i>x</i><sub>1</sub></span><span>=</span>${inp('r1')}<span><i>x</i><sub>2</sub></span><span>=</span>${inp('r2')}</div>${hintRow('r')}</div></div>${KEYS}`,
+      check: true
+    };
+  }
+  if (st === 'subst') {
+    return {
+      prompt: `Сделай замену <i>t</i> = ${logX(a)}. Получится квадратное уравнение относительно t.`,
+      body: `<div class="calc"><div class="row">${quadT()}</div>
+        <div><div class="rlab">Корни (в любом порядке)</div><div class="row"><span><i>t</i><sub>1</sub></span><span>=</span>${inp('r1')}<span><i>t</i><sub>2</sub></span><span>=</span>${inp('r2')}</div>${hintRow('r')}</div></div>${KEYS}`,
+      check: true
+    };
+  }
+  if (st === 'back') {
+    return {
+      prompt: `Вернись к x: если ${logX(a)} = <i>t</i>, то <i>x</i> = ${a}<sup><i>t</i></sup>.`,
+      body: `<div class="calc">${T.t.map((t, i) => `<div><div class="row"><span>${logX(a)} = ${sn(t)}</span><span class="op">⇒</span><i>x</i><span>=</span>${inp('x' + i)}</div>${hintRow('x' + i)}</div>`).join('')}</div>${KEYS}`,
+      check: true
+    };
+  }
+  // select
+  return {
+    prompt: 'Проверка: подставь корень в каждое выражение под логарифмом. Там должно получиться положительное число — иначе корень посторонний.',
+    body: `<div class="cands">${T.cands.map((x, i) => `<div class="cand" id="cand-${i}"><span class="cv"><i>x</i> = ${numH(x)}</span>
+        <div class="calc" style="flex-basis:100%">${T.args.map((f, j) => `<div><div class="row"><span class="bx${j ? ' v' : ''}">${lin(f)}</span><span>=</span><span>${substH(f, x)}</span><span>=</span>${inp(`v-${i}-${j}`)}</div>${hintRow(`v-${i}-${j}`)}</div>`).join('')}</div>
+        <span class="pick"><button data-sel="${i}" data-v="1" aria-pressed="${T.sel[i] === true}">✓ подходит</button><button data-sel="${i}" data-v="0" aria-pressed="${T.sel[i] === false}">✗ посторонний</button></span></div>`).join('')}</div>`,
+    check: true
+  };
+}
+
+function substH(f, x) {
+  const xs = (x.n < 0 || x.d !== 1) ? `(${numH(x)})` : numH(x);
+  let s = f.k === 1 ? xs : `${f.k} · ${xs}`;
+  if (f.c > 0) s += ' + ' + f.c; else if (f.c < 0) s += ' − ' + (-f.c);
+  return s;
+}
+function recap() {
+  const L = [], a = T.a, c = T.cands;
+  if (T.type === 'I') L.push(`${lin(T.f)} = ${pw(a, T.b)} = ${numH(T.N)}`);
+  if (T.type === 'II') L.push(`${lin(T.f)} = ${lin(T.g)}`);
+  if (T.type === 'I' || T.type === 'II') for (const r of linPlan().rows) L.push(`${r.L.fixed ?? r.L.canon} = ${r.R.canon}`);
+  if (T.type === 'III') { L.push(`(${lin(T.f)})(${lin(T.g)}) = ${pw(a, T.b)} = ${numH(T.N)}`); L.push(`${quadX()} &nbsp;⇒&nbsp; <i>x</i> = ${numH(c[0])} или <i>x</i> = ${numH(c[1])}`); }
+  if (T.type === 'IV') { L.push(`<i>t</i> = ${logX(a)}: &nbsp;${quadT()} &nbsp;⇒&nbsp; <i>t</i> = ${sn(T.t[0])} или <i>t</i> = ${sn(T.t[1])}`); L.push(`<i>x</i> = ${pw(a, T.t[0])} = ${numH(c[0])} или <i>x</i> = ${pw(a, T.t[1])} = ${numH(c[1])}`); }
+  c.forEach((x, i) => L.push(`Проверка <i>x</i> = ${numH(x)}: ` + T.args.map(f => `${lin(f)} = ${numH(linVal(f, x))}`).join(', ') + (T.valid[i] ? ' &gt; 0 ✓' : ' — посторонний корень ✗')));
+  return L;
+}
+
+function render() {
+  const done = T.si >= T.steps.length;
+  const stepsHtml = T.steps.map((s, i) => `<li class="${T.si > i ? 'done' : T.si === i ? 'now' : ''}">${i + 1}. ${LABEL[s]}</li>`).join('');
+  let prompt = '', body = '', actions = '';
+  if (!done) {
+    const sb = stepBody(T.steps[T.si]); prompt = sb.prompt; body = sb.body;
+    if (sb.check) actions = '<button class="btn" id="check">Проверить</button>';
+  } else {
+    const praise = T.errors === 0 ? 'Без единой ошибки!' : T.errors === 1 ? 'Готово! Одна ошибка по пути.' : `Готово! Ошибок по пути: ${T.errors}.`;
+    body = `<p class="praise">${praise}</p>
+      <div class="tplwrap"><div class="tpl">${tplHtml(filled())}</div></div>
+      <div><p class="task-label">Решение</p><ol class="recap">${recap().map(l => `<li>${l.replace(/ = /g, '&nbsp;=&nbsp;')}</li>`).join('')}</ol></div>
+      <div><p class="task-label">Ответ</p><div class="answer">${answerHtml()}</div></div>`;
+    actions = '<button class="btn" id="next">Следующее уравнение →</button>';
+  }
+  card.innerHTML = `
+    <div class="card-head"><ol class="steps">${stepsHtml}</ol>${!done ? '<button class="link" id="skip">Другое уравнение</button>' : ''}</div>
+    <div class="card-body">
+      <div><p class="task-label">Реши уравнение</p><div class="task">${taskHtml()}</div></div>
+      ${prompt ? `<p class="prompt">${prompt}</p>` : ''}
+      ${body}
+      <div class="hint" id="hint" hidden></div>
+      ${actions ? `<div class="actions">${actions}</div>` : ''}
+    </div>`;
+  const first = card.querySelector('#in-g, .cin, #next');
+  if (first && T.si > 0) first.focus({ preventScroll: true });
+  syncTop();
+}
+function syncTop() {
+  for (const b of document.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed', String(+b.dataset.level === S.level));
+  $('st-solved').textContent = S.solved; $('st-streak').textContent = S.streak; $('st-best').textContent = S.best;
+}
+function showHint(msgs) {
+  const h = $('hint');
+  if (!msgs.length) { h.hidden = true; return; }
+  h.innerHTML = `<strong>Подсказка</strong>${msgs.map(m => `<span>${m}</span>`).join('')}`;
+  h.hidden = false;
+}
+
+// ---------- checks ----------
+const PARSE = 'Не получилось прочитать число. Пиши так: 5, −3, 1/4 или 0,5.';
+function readNum(id) { const el = $(id); const raw = el.value.trim(); return { el, raw, v: raw ? parseNum(raw) : null }; }
+function clearRows() { for (const el of card.querySelectorAll('.rowhint')) el.innerHTML = ''; for (const el of card.querySelectorAll('.cin')) el.classList.remove('ok', 'badi'); }
+function addRowMsg(row, m) { const el = $('rh-' + row); if (el) el.innerHTML += (el.innerHTML ? '<br>' : '') + m; }
+// single field; returns 'ok' | 'empty' | 'parse' | 'wrong'
+function field(id, row, want, hint) {
+  const { el, raw, v } = readNum(id);
+  if (!raw) { el.classList.add('badi'); addRowMsg(row, 'Впиши ответ.'); return 'empty'; }
+  if (!v) { el.classList.add('badi'); addRowMsg(row, PARSE); return 'parse'; }
+  if (req(v, want)) { el.classList.add('ok'); return 'ok'; }
+  el.classList.add('badi'); addRowMsg(row, hint(v)); return 'wrong';
+}
+function pairField(ids, wants, row, hint) {
+  const A = readNum(ids[0]), B = readNum(ids[1]);
+  for (const x of [A, B]) {
+    if (!x.raw) { x.el.classList.add('badi'); addRowMsg(row, 'Впиши оба корня.'); return 'empty'; }
+    if (!x.v) { x.el.classList.add('badi'); addRowMsg(row, PARSE); return 'parse'; }
+  }
+  const [w1, w2] = wants;
+  if ((req(A.v, w1) && req(B.v, w2)) || (req(A.v, w2) && req(B.v, w1))) { A.el.classList.add('ok'); B.el.classList.add('ok'); return 'ok'; }
+  const okA = req(A.v, w1) || req(A.v, w2);
+  const okB = (req(B.v, w1) || req(B.v, w2)) && !req(A.v, B.v);
+  A.el.classList.add(okA ? 'ok' : 'badi'); B.el.classList.add(okB ? 'ok' : 'badi');
+  addRowMsg(row, hint(A.v, B.v)); return 'wrong';
+}
+function summarize(results) { return { ok: results.every(r => r === 'ok'), real: results.includes('wrong') }; }
+
+function checkOdz() {
+  const res = [];
+  if (T.type === 'IV') {
+    res.push(field('odz-0', 'odz-0', R(0), () => 'Под логарифмом стоит x, значит x &gt; 0.'));
+    return summarize(res);
+  }
+  const bounds = T.args.map(bnd);
+  T.args.forEach((f, i) => {
+    res.push(field('odz-' + i, 'odz-' + i, bounds[i], v => {
+      if (f.c !== 0 && req(v, R(f.c, f.k))) return `Переносим ${f.c > 0 ? f.c : '−' + (-f.c)} вправо — знак меняется на противоположный.`;
+      if (f.k !== 1 && req(v, R(-f.c))) return `Не забудь разделить на ${f.k}.`;
+      return `Реши неравенство ${lin(f)} &gt; 0: перенеси число вправо${f.k !== 1 ? ', потом раздели на ' + f.k : ''}.`;
+    }));
+  });
+  if (T.args.length > 1) {
+    const lo = rmin(bounds[0], bounds[1]);
+    res.push(field('odz-all', 'odz-all', T.bound, v => (req(v, lo) && !req(lo, T.bound))
+      ? `Например, при x = ${numH(R(lo.n * T.bound.d + T.bound.n * lo.d, 2 * lo.d * T.bound.d))} одно из условий не выполнено. Нужны оба условия сразу — бери бо́льшую границу.`
+      : 'Оба условия должны выполняться одновременно: из двух границ бери бо́льшую.'));
+  }
+  return summarize(res);
+}
+
+function circleCheck(c, want, hint) {
+  const { raw, v } = readNum('in-' + c), circ = $('circ-' + c);
+  circ.classList.remove('bad');
+  const who = c === 'g' ? 'зелёный' : 'розовый';
+  if (!raw) { circ.classList.add('bad'); return ['empty', `Заполни ${who} кружок.`]; }
+  if (!v) { circ.classList.add('bad'); return ['parse', PARSE]; }
+  if (req(v, want)) return ['ok'];
+  circ.classList.add('bad'); return ['wrong', hint(v)];
+}
+function checkCircles() {
+  clearRows();
+  const msgs = [], res = [];
+  const g = circleCheck('g', R(T.a), () => T.a === 10 ? 'lg — это логарифм по основанию 10, значит в зелёном кружке 10.' : 'Зелёный кружок — основание логарифма, маленькое число внизу у log.');
+  const p = circleCheck('p', R(T.b), v => req(v, R(-T.b)) ? 'Проверь знак числа справа.' : 'Розовый кружок — число в правой части уравнения.');
+  for (const r of [g, p]) { res.push(r[0]); if (r[1]) msgs.push(r[1]); }
+  const { a, b } = T;
+  res.push(field('pow', 'pow', T.N, v => {
+    if (b === 0) return 'Любое число (кроме нуля) в нулевой степени равно 1.';
+    if (b > 0 && req(v, R(a * b))) return `Степень — это не умножение: ${pw(a, b)} = ${Array(b).fill(a).join(' · ')}.`;
+    if (b < 0 && (req(v, rpow(a, -b)) || req(v, rneg(rpow(a, -b))) || req(v, rneg(R(a * -b))))) return `Отрицательная степень даёт дробь, а не отрицательное число: ${a}<sup>−n</sup> = 1/${a}<sup>n</sup>.`;
+    if (b < 0) return `${pw(a, b)} = 1/${pw(a, -b)}.`;
+    return `Перемножь ${a} само на себя ${b} раз${b % 10 >= 2 && b % 10 <= 4 ? 'а' : ''}.`;
+  }));
+  showHint(msgs);
+  return summarize(res);
+}
+
+const xs = k => (k === 1 ? '' : k === -1 ? '−' : sn(k)) + '<i>x</i>';
+const numDiff = (a, b) => `${sn(a)} ${b >= 0 ? '−' : '+'} ${Math.abs(b)}`;
+function linPlan() {
+  const isI = T.type === 'I';
+  const K = isI ? T.f.k : T.f.k - T.g.k;
+  const V = isI ? rsub(T.N, R(T.f.c)) : R(T.g.c - T.f.c);
+  const X = rdiv(V, R(K));
+  const num = (c, canon, single) => ({ want: { k: R(0), c }, canon, single, kind: 'num' });
+  const rows = [];
+  if (isI && T.f.c !== 0) {
+    rows.push({ id: 'l1', lab: 'Переносим число вправо', L: { fixed: xs(K) }, R: num(V, `${numH(T.N)} ${T.f.c > 0 ? '−' : '+'} ${Math.abs(T.f.c)}`) });
+    rows.push({ id: 'l2', lab: 'Считаем', L: { fixed: xs(K) }, R: num(V, numH(V), true) });
+  }
+  if (!isI) {
+    rows.push({ id: 'l1', lab: 'Иксы — влево, числа — вправо', L: { want: { k: R(K), c: R(0) }, canon: `${xs(T.f.k)} − ${xs(T.g.k)}`, kind: 'x' }, R: num(V, numDiff(T.g.c, T.f.c)) });
+    rows.push({ id: 'l2', lab: 'Приводим подобные', L: { want: { k: R(K), c: R(0) }, canon: xs(K), single: true, kind: 'x' }, R: num(V, numH(V), true) });
+  }
+  if (K === -1) rows.push({ id: 'l4', lab: 'Меняем знак', L: { fixed: '<i>x</i>' }, R: num(X, numH(X), true) });
+  else if (K !== 1) {
+    rows.push({ id: 'l3', lab: 'Делим на коэффициент при x', L: { fixed: '<i>x</i>' }, R: num(X, `${numH(V)} : ${K < 0 ? '(' + sn(K) + ')' : K}`) });
+    rows.push({ id: 'l4', lab: 'Ответ', L: { fixed: '<i>x</i>' }, R: num(X, numH(X), true) });
+  }
+  if (!rows.length) rows.push({ id: 'l4', lab: 'Ответ', L: { fixed: '<i>x</i>' }, R: num(X, numH(X), true) });
+  return { K, V, X, rows };
+}
+function normExpr(raw) {
+  return raw.toLowerCase().replace(/\s/g, '').replace(/[−–—]/g, '-').replace(/[×·*]/g, '*').replace(/÷/g, ':').replace(/,/g, '.').replace(/х/g, 'x');
+}
+function rpowR(r, e) { if (e < 0) { if (!r.n) throw 0; return R(Math.pow(r.d, -e), Math.pow(r.n, -e)); } return R(Math.pow(r.n, e), Math.pow(r.d, e)); }
+// linear expression in x → { k, c } (rationals), or null
+function parseExpr(raw) {
+  const s = normExpr(raw); let i = 0;
+  const peek = () => s[i];
+  function expr() {
+    let v = term();
+    while (peek() === '+' || peek() === '-') {
+      const op = s[i++], t = term();
+      v = op === '+' ? { k: radd(v.k, t.k), c: radd(v.c, t.c) } : { k: rsub(v.k, t.k), c: rsub(v.c, t.c) };
+    }
+    return v;
+  }
+  function term() {
+    let v = factor();
+    while (peek() === '*' || peek() === ':' || peek() === '/') {
+      const op = s[i++], f = factor();
+      if (op === '*') { if (v.k.n && f.k.n) throw 0; v = { k: radd(rmul(v.k, f.c), rmul(f.k, v.c)), c: rmul(v.c, f.c) }; }
+      else { if (f.k.n || !f.c.n) throw 0; v = { k: rdiv(v.k, f.c), c: rdiv(v.c, f.c) }; }
+    }
+    return v;
+  }
+  function factor() {
+    if (peek() === '-') { i++; const f = factor(); return { k: rneg(f.k), c: rneg(f.c) }; }
+    if (peek() === '+') { i++; return factor(); }
+    let v;
+    if (peek() === '(') { i++; v = expr(); if (s[i++] !== ')') throw 0; }
+    else {
+      const m = s.slice(i).match(/^\d+(\.\d+)?/);
+      if (m) {
+        i += m[0].length;
+        const n = m[1] ? R(Math.round(parseFloat(m[0]) * 10 ** (m[1].length - 1)), 10 ** (m[1].length - 1)) : R(+m[0]);
+        v = { k: R(0), c: n };
+        if (peek() === 'x') { i++; v = { k: n, c: R(0) }; }
+      } else if (peek() === 'x') { i++; v = { k: R(1), c: R(0) }; }
+      else throw 0;
+    }
+    if (peek() === '^') {
+      i++; const m = s.slice(i).match(/^\(?(-?\d+)\)?/);
+      if (!m || v.k.n || Math.abs(+m[1]) > 12) throw 0;
+      i += m[0].length; v = { k: R(0), c: rpowR(v.c, +m[1]) };
+    }
+    return v;
+  }
+  try { const v = expr(); return i === s.length ? v : null; } catch (e) { return null; }
+}
+const isAtom = raw => { const s = normExpr(raw); return /^[+-]?(\d+(\.\d+)?)?x$/.test(s) || /^[+-]?\(?[+-]?\d+(\.\d+)?(\/\d+)?\)?$/.test(s); };
+const PARSE_EXPR = 'Не получилось прочитать запись. Пиши так: 5 − 5, 3x − x, 14 : 2.';
+function linHint(r, suf, v, P) {
+  const { K, V, X } = P;
+  if (r.id === 'l1' && suf === 'R') {
+    if (v.k.n) return 'Справа — только числа, иксы оставь слева.';
+    if (T.type === 'I' && req(v.c, radd(T.N, R(T.f.c)))) return `При переносе через «=» число меняет знак: ${sn(T.f.c)} справа станет ${sn(-T.f.c)}.`;
+    if (req(v.c, rneg(V))) return 'При переносе через «=» число меняет знак.';
+    return T.type === 'I'
+      ? `Справа остаётся ${numH(T.N)}, а к нему добавляется перенесённое число со сменой знака.`
+      : `Справа собери числа: ${sn(T.g.c)} остаётся на месте, а ${sn(T.f.c)} переносится со сменой знака.`;
+  }
+  if (r.id === 'l1') {
+    if (v.c.n) return 'Слева — только иксы, числа перенеси вправо.';
+    if (req(v.k, R(-K))) return 'Иксы при переносе через «=» тоже меняют знак.';
+    return `Слева собери иксы: ${xs(T.f.k)} остаётся на месте, а ${xs(T.g.k)} переносится со сменой знака.`;
+  }
+  if (r.id === 'l2') return suf === 'L' ? 'Приведи подобные: сложи коэффициенты при x с учётом знаков.' : 'Посчитай значение выражения справа.';
+  if (r.id === 'l3') {
+    if (v.k.n) return 'Справа должно быть число.';
+    if (req(v.c, rmul(V, R(K)))) return 'Нужно делить, а не умножать.';
+    if (req(v.c, rneg(X))) return 'Проверь знак при делении.';
+    return `Чтобы найти x, раздели правую часть на коэффициент при x, то есть на ${sn(K)}.`;
+  }
+  if (K === -1) return 'Если −x = a, то x = −a: поменяй знак у числа.';
+  if (req(v.c, rneg(X))) return 'Проверь знак.';
+  return 'Посчитай частное. Если не делится нацело, запиши дробью, например 7/2.';
+}
+function checkRoot() {
+  clearRows();
+  const P = linPlan(), res = [];
+  for (const r of P.rows) for (const [sd, suf] of [[r.L, 'L'], [r.R, 'R']]) {
+    if (sd.fixed !== undefined) continue;
+    const el = $(r.id + suf), raw = el.value.trim();
+    if (!raw) { el.classList.add('badi'); addRowMsg(r.id, 'Впиши ответ.'); res.push('empty'); continue; }
+    const v = parseExpr(raw);
+    if (!v) { el.classList.add('badi'); addRowMsg(r.id, PARSE_EXPR); res.push('parse'); continue; }
+    if (req(v.k, sd.want.k) && req(v.c, sd.want.c)) {
+      if (sd.single && !isAtom(raw)) {
+        el.classList.add('badi');
+        addRowMsg(r.id, sd.kind === 'x' ? 'Приведи подобные до конца: должно остаться одно слагаемое с x.' : 'Посчитай до конца: должно остаться одно число.');
+        res.push('parse'); continue;
+      }
+      el.classList.add('ok'); res.push('ok'); continue;
+    }
+    el.classList.add('badi'); addRowMsg(r.id, linHint(r, suf, v, P)); res.push('wrong');
+  }
+  return summarize(res);
+}
+
+function checkQuad() {
+  clearRows();
+  const { f, g } = T, res = [];
+  const rb = field('qb', 'q', R(T.B), () => `Раскрой скобки: при x соберутся ${f.k === 1 ? '' : f.k + '·'}(${sn(g.c)}) и ${g.k === 1 ? '' : g.k + '·'}(${sn(f.c)}). Сложи их.`);
+  const rc = field('qc', 'q', R(T.C), v => req(v, R(f.c * g.c))
+    ? `Не забудь перенести ${numH(T.N)} влево: свободный член = ${sn(f.c)} · ${sn(g.c)} − ${numH(T.N)}.`
+    : `Свободный член — произведение чисел из скобок минус ${numH(T.N)}.`);
+  res.push(rb, rc);
+  const D = T.B * T.B - 4 * T.A * T.C;
+  res.push(pairField(['r1', 'r2'], T.cands, 'r', () => (rb === 'ok' && rc === 'ok')
+    ? `D = ${sn(T.B)}<sup>2</sup> − 4·${T.A}·${T.C < 0 ? '(' + sn(T.C) + ')' : T.C} = ${D}, √D = ${isqrt(D)}. Или по Виету: x₁ + x₂ = ${numH(R(-T.B, T.A))}, x₁ · x₂ = ${numH(R(T.C, T.A))}.`
+    : 'Сначала проверь коэффициенты квадратного уравнения.'));
+  return summarize(res);
+}
+function checkSubst() {
+  clearRows();
+  return summarize([pairField(['r1', 'r2'], T.t.map(x => R(x)), 'r', () => `По теореме Виета: t₁ + t₂ = ${sn(-T.B)}, t₁ · t₂ = ${sn(T.C)}. Подбери два числа.`)]);
+}
+function checkBack() {
+  clearRows();
+  const a = T.a;
+  return summarize(T.t.map((t, i) => field('x' + i, 'x' + i, T.cands[i], v => {
+    if (t === 0) return 'Любое число в нулевой степени равно 1.';
+    if (req(v, R(a * t))) return `x = ${pw(a, t)} — это степень, а не умножение ${a} · ${sn(t)}.`;
+    if (t < 0 && (req(v, rneg(rpow(a, -t))) || req(v, rpow(a, -t)))) return `Отрицательная степень — это дробь: ${pw(a, t)} = 1/${pw(a, -t)}.`;
+    return `По определению логарифма x = ${pw(a, t)}.`;
+  })));
+}
+function checkSelect() {
+  clearRows();
+  const msgs = []; let ok = true, real = false;
+  T.cands.forEach((x, i) => {
+    const vals = T.args.map((f, j) => field(`v-${i}-${j}`, `v-${i}-${j}`, linVal(f, x), v =>
+      req(v, rneg(linVal(f, x))) ? 'Проверь знак.' : `Посчитай аккуратно: ${substH(f, x)}.`));
+    const vr = summarize(vals); if (vr.real) real = true;
+    const s = T.sel[i], row = $('cand-' + i); row.classList.remove('good', 'bad');
+    if (!vr.ok) { ok = false; return; }
+    if (s === undefined) { ok = false; msgs.push(`Отметь, подходит ли x = ${numH(x)}.`); return; }
+    if (s === T.valid[i]) { if (vr.ok) row.classList.add('good'); return; }
+    ok = false; real = true; row.classList.add('bad');
+    if (T.valid[i]) { msgs.push(`При x = ${numH(x)} все выражения под логарифмом положительны — корень подходит.`); return; }
+    const badArg = T.args.find(f => rcmp(linVal(f, x), R(0)) <= 0);
+    const val = linVal(badArg, x);
+    msgs.push(`Подставь x = ${numH(x)}: ${lin(badArg)} = ${numH(val)}. ${val.n === 0 ? 'Логарифма нуля не существует.' : 'Под логарифмом не может быть отрицательное число.'} Это посторонний корень.`);
+  });
+  showHint(msgs);
+  return { ok, real };
+}
+const CHECKS = { odz: checkOdz, circles: checkCircles, root: checkRoot, quad: checkQuad, subst: checkSubst, back: checkBack, select: checkSelect };
+function check() {
+  const st = T.steps[T.si]; if (!CHECKS[st]) return;
+  const r = CHECKS[st]();
+  if (r.ok) { T.si++; if (T.si >= T.steps.length) finish(); render(); }
+  else if (r.real) T.errors++;
+}
+function finish() {
+  S.solved++;
+  if (T.errors === 0) { S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
+  save();
+}
+
+// ---------- own example ----------
+function parseLin(s) {
+  if (/^-\d*x/.test(s) || /^[+-]?\d+-\d*x$/.test(s)) return { err: 'В этом тренажёре коэффициент при x должен быть положительным, например 2x − 5.' };
+  let m = s.match(/^\+?(\d*)x([+-]\d+)?$/);
+  if (m) { const k = m[1] ? +m[1] : 1; if (!k) return null; return { k, c: m[2] ? +m[2] : 0 }; }
+  m = s.match(/^([+-]?\d+)\+(\d*)x$/);
+  if (m) { const k = m[2] ? +m[2] : 1; if (!k) return null; return { k, c: +m[1] }; }
+  return null;
+}
+function parseOwn(raw) {
+  let s = raw.toLowerCase().replace(/\s+/g, '').replace(/[−–—]/g, '-').replace(/х/g, 'x').replace(/[·*]/g, '')
+    .replace(/[₀₁₂₃₄₅₆₇₈₉]+/g, r => '_' + [...r].map(ch => SUBD.indexOf(ch)).join(''))
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, r => '^' + [...r].map(ch => SUPD.indexOf(ch)).join(''))
+    .replace(/\(x\)/g, 'x');
+  if (!s) return { err: 'Впиши уравнение, например log2(x − 3) = 4.' };
+  s = s.replace(/log\^2_?\{?(\d+)\}?/g, 'Q$1').replace(/lg\^2/g, 'Q10')
+       .replace(/log_?\{?(\d+)\}?/g, 'L$1').replace(/lg/g, 'L10').replace(/ln/g, 'N')
+       .replace(/\(L(\d+)x\)\^2/g, 'Q$1x').replace(/L(\d+)\^2/g, 'Q$1');
+  if (s.includes('N')) return { err: 'Натуральный логарифм ln здесь не поддерживается: возьми основание 2, 3, 5, 10…' };
+  if (/log/.test(s)) return { err: 'Не вижу основание логарифма. Пиши так: log2(x − 3) или log_3(x + 1).' };
+  const badBase = [...s.matchAll(/[LQ](\d+)/g)].find(m => +m[1] < 2);
+  if (badBase) return { err: 'Основание логарифма должно быть больше 1.' };
+
+  if (s.includes('Q')) return { err: 'Уравнения с квадратом логарифма пока не поддерживаются. Подходят: log2(x − 3) = 4 или lg(2x + 1) = lg(x + 5).' };
+  let m = s.match(/^Q(\d+)x(?:([+-]\d*)L(\d+)x)?([+-]\d+)?=0$/);
+  if (m) {
+    const a = +m[1];
+    if (m[3] && +m[3] !== a) return { err: 'Основания у логарифмов должны совпадать.' };
+    const B = m[2] === undefined ? 0 : (m[2] === '+' ? 1 : m[2] === '-' ? -1 : +m[2]);
+    const C = m[4] ? +m[4] : 0;
+    const t = quadRoots(1, B, C);
+    if (!t) return { err: 'Уравнение для t = log x не имеет целых корней. Возьми, например, log3^2 x − log3 x − 2 = 0.' };
+    if (t.length < 2) return { err: 'У уравнения для t должно быть два разных корня.' };
+    if (t.some(r => Math.abs(r.n) > 6 || Math.pow(a, Math.abs(r.n)) > 1e6)) return { err: 'Корни для t получаются слишком большими.' };
+    return { type: 'IV', a, B, C };
+  }
+  if (s.includes('Q')) return { err: 'Уравнение с квадратом логарифма пиши так: log3^2 x − log3 x − 2 = 0.' };
+  s = s.replace(/L(\d+)x/g, 'L$1(x)');
+
+  const linOr = str => { const f = parseLin(str); if (!f) return { err: `Не получилось прочитать «${esc(str)}». Под логарифмом пиши kx + c, например 2x − 5.` }; return f; };
+  m = s.match(/^L(\d+)\(([^()]+)\)=([+-]?\d+)$/);
+  if (m) {
+    const a = +m[1], b = +m[3], f = linOr(m[2]); if (f.err) return f;
+    if (Math.abs(b) > 6 || Math.pow(a, Math.abs(b)) > 1e6) return { err: 'Число справа слишком большое для тренажёра.' };
+    return { type: 'I', a, b, f };
+  }
+  m = s.match(/^L(\d+)\(([^()]+)\)=L(\d+)\(([^()]+)\)$/);
+  if (m) {
+    if (m[1] !== m[3]) return { err: 'Основания логарифмов должны совпадать.' };
+    const f = linOr(m[2]); if (f.err) return f; const g = linOr(m[4]); if (g.err) return g;
+    if (f.k === g.k) return { err: 'При одинаковых коэффициентах x сокращается — возьми другой пример.' };
+    return { type: 'II', a: +m[1], f, g };
+  }
+  if (/^L\d+\([^()]+\)[+-]/.test(s)) return { err: 'Сумма логарифмов пока не поддерживается. Подходят: log2(x − 3) = 4 или lg(2x + 1) = lg(x + 5).' };
+  m = s.match(/^L(\d+)\(([^()]+)\)\+L(\d+)\(([^()]+)\)=([+-]?\d+)$/);
+  if (m) {
+    if (m[1] !== m[3]) return { err: 'Основания логарифмов должны совпадать.' };
+    const a = +m[1], b = +m[5]; const f = linOr(m[2]); if (f.err) return f; const g = linOr(m[4]); if (g.err) return g;
+    if (b < 0) return { err: 'Для суммы логарифмов возьми справа неотрицательное целое число.' };
+    if (Math.pow(a, b) > 1e6) return { err: 'Число справа слишком большое для тренажёра.' };
+    const N = Math.pow(a, b), A = f.k * g.k, B = f.k * g.c + g.k * f.c, C = f.c * g.c - N;
+    const r = quadRoots(A, B, C);
+    if (!r || r.length < 2) return { err: 'Квадратное уравнение здесь не имеет двух рациональных корней — возьми другой пример.' };
+    return { type: 'III', a, b, f, g };
+  }
+  return { err: 'Не узнаю тип. Подходят уравнения вида log2(x − 3) = 4 или lg(2x + 1) = lg(x + 5).' };
+}
+$('ownForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const msg = $('ownMsg'); const r = parseOwn($('ownIn').value);
+  if (r.err) { msg.innerHTML = r.err; msg.hidden = false; return; }
+  msg.hidden = true; T = buildTask(r); render();
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// ---------- events ----------
+let lastInput = null;
+card.addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') lastInput = e.target; });
+card.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.c) {
+    t.style.width = Math.max(2, t.value.length + 1) + 'ch';
+    const html = esc(t.value.trim().replace(/-/g, '−'));
+    for (const el of card.querySelectorAll('.m' + t.dataset.c)) el.innerHTML = html;
+    $('circ-' + t.dataset.c).classList.remove('bad');
+  }
+});
+card.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); check(); } });
+card.addEventListener('mousedown', e => { if (e.target.closest('.key')) e.preventDefault(); });
+const WRONG_TYPE = {
+  I: 'Слева один логарифм, справа — просто число.',
+  II: 'И слева, и справа стоят логарифмы с одинаковым основанием.',
+  III: 'Слева сумма двух логарифмов, справа число.',
+  IV: 'Здесь логарифм в квадрате — это квадратное уравнение относительно log x.'
+};
+card.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.choose) {
+    if (t.dataset.choose === T.type) { T.si++; T.wrongChoice = null; render(); }
+    else { T.errors++; T.wrongChoice = t.dataset.choose; render(); showHint([WRONG_TYPE[T.type]]); }
+  } else if (t.id === 'check') check();
+  else if (t.id === 'next' || t.id === 'skip') newTask();
+  else if (t.dataset.sel !== undefined) {
+    const i = +t.dataset.sel; T.sel[i] = t.dataset.v === '1';
+    for (const b of t.parentElement.children) b.setAttribute('aria-pressed', String(b === t));
+    $('cand-' + i).classList.remove('good', 'bad');
+  } else if (t.dataset.key) {
+    const el = lastInput && card.contains(lastInput) ? lastInput : card.querySelector('input');
+    if (!el) return;
+    const s = el.selectionStart ?? el.value.length, en = el.selectionEnd ?? s;
+    el.value = el.value.slice(0, s) + t.dataset.key + el.value.slice(en);
+    el.focus(); el.setSelectionRange(s + 1, s + 1);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+});
+document.querySelector('.bar').addEventListener('click', e => {
+  const b = e.target.closest('button[data-level]'); if (!b) return;
+  S.level = +b.dataset.level; save(); newTask();
+});
+
+newTask();
+</script>
+</body>
+</html>
