@@ -159,6 +159,40 @@ sup, sub { font-size: .62em; line-height: 0; }
   .card-body { animation: rise .25s ease-out; }
   @keyframes rise { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 }
+
+.me { display: flex; flex-direction: column; gap: 6px; }
+.me label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.res { background: var(--card); border: 2px solid var(--green); border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+.rhead { font-family: var(--f-hand); font-size: 26px; line-height: 1; color: var(--ok); }
+.rname { font-size: 22px; font-weight: 800; line-height: 1.2; }
+.rlv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rlv div { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--ink-soft); }
+.rlv div.cur { border-color: var(--green); background: var(--green-bg); }
+.rlv b { font-size: 28px; line-height: 1.1; color: var(--ink); }
+.rmeta { font-size: 14px; color: var(--ink-soft); }
+.rnote, .rwarn { margin: 0; font-size: 14px; }
+.rwarn { color: var(--err); }
+</style>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114854524', 'ym');
+
+    ym(114854524, 'init', {ssr:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114854524" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<style>
+.rate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 18px;border:1.5px solid var(--line);border-radius:14px;background:var(--card,var(--paper));color:var(--ink)}
+.rate .rq{margin:0;font-weight:700;font-size:17px}
+.rate .rb{display:flex;gap:8px;flex-wrap:wrap}
+.rate button{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.rate button:hover{border-color:var(--ink)}
+.rate .rt{margin:0;font-weight:700}
 </style>
 </head>
 <body>
@@ -178,8 +212,17 @@ sup, sub { font-size: .62em; line-height: 0; }
     <div class="stats" aria-live="polite">
       <span>Решено: <b id="st-solved">0</b></span>
       <span>Серия: <b id="st-streak">0</b></span>
-      <span>Рекорд: <b id="st-best">0</b></span>
+      <span>Рекорд (ур. <span id="st-lvl">1</span>): <b id="st-best">0</b></span>
     </div>
+  </div>
+
+  <div class="me">
+    <label for="nameIn">Имя и фамилия</label>
+    <div class="ownrow">
+      <input id="nameIn" placeholder="Например, Иван Петров" autocomplete="off" spellcheck="false">
+      <button class="btn" id="showRes" type="button">Мой результат</button>
+    </div>
+    <div class="res" id="resBox" hidden></div>
   </div>
 
   <form class="own" id="ownForm" autocomplete="off">
@@ -193,6 +236,11 @@ sup, sub { font-size: .62em; line-height: 0; }
 
   <main class="card" id="card"></main>
 
+<section class="rate" data-page="logi" aria-label="Оценка">
+  <p class="rq">Тебе понравился тренажёр?</p>
+  <div class="rb"><button type="button" data-v="like">👍 Понравилось</button><button type="button" data-v="dislike">👎 Не понравилось</button></div>
+  <p class="rt" hidden>Спасибо за оценку!</p>
+</section>
   <div class="foot">
     <p><b>Тип I:</b> log<sub>a</sub>(kx + c) = b. <b>Тип II:</b> log<sub>a</sub>(kx + c) = log<sub>a</sub>(mx + d).</p>
     <p><b>Уровень 1:</b> log₂(x − 3) = 4, lg(2x + 1) = lg(x + 5). <b>Уровень 2:</b> коэффициенты при x, нулевая степень, посторонние корни. <b>Уровень 3:</b> отрицательные степени (дробные ответы), бо́льшие коэффициенты, чаще встречается «корней нет».</p>
@@ -510,7 +558,7 @@ function render() {
 }
 function syncTop() {
   for (const b of document.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed', String(+b.dataset.level === S.level));
-  $('st-solved').textContent = S.solved; $('st-streak').textContent = S.streak; $('st-best').textContent = S.best;
+  $('st-solved').textContent = S.solved; $('st-streak').textContent = S.streak; $('st-best').textContent = S.bestBy[S.level] || 0; $('st-lvl').textContent = S.level;
 }
 function showHint(msgs) {
   const h = $('hint');
@@ -778,7 +826,8 @@ function check() {
 }
 function finish() {
   S.solved++;
-  if (T.errors === 0) { S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
+  if (T.custom) { save(); return; }
+  if (T.errors === 0) { S.streak++; S.bestBy[S.level] = Math.max(S.bestBy[S.level] || 0, S.streak); S.best = Math.max(S.best, S.streak); } else S.streak = 0;
   save();
 }
 
@@ -853,7 +902,7 @@ $('ownForm').addEventListener('submit', e => {
   e.preventDefault();
   const msg = $('ownMsg'); const r = parseOwn($('ownIn').value);
   if (r.err) { msg.innerHTML = r.err; msg.hidden = false; return; }
-  msg.hidden = true; T = buildTask(r); render();
+  msg.hidden = true; T = buildTask(r); T.custom = true; render();
   card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
@@ -899,10 +948,42 @@ card.addEventListener('click', e => {
 });
 document.querySelector('.bar').addEventListener('click', e => {
   const b = e.target.closest('button[data-level]'); if (!b) return;
-  S.level = +b.dataset.level; save(); newTask();
+  if (S.level !== +b.dataset.level) S.streak = 0; S.level = +b.dataset.level; save(); newTask();
+});
+
+// ---------- результат для учителя ----------
+if (!S.bestBy) { S.bestBy = {}; if (S.best) S.bestBy[S.level] = S.best; save(); }
+const nameIn = document.getElementById('nameIn'), resBox = document.getElementById('resBox');
+nameIn.value = S.name || '';
+nameIn.addEventListener('input', () => { S.name = nameIn.value.trim(); save(); resBox.hidden = true; });
+document.getElementById('showRes').addEventListener('click', () => {
+  const nm = (S.name || '').trim();
+  if (!nm) { resBox.innerHTML = '<p class="rwarn">Сначала впиши имя и фамилию.</p>'; resBox.hidden = false; nameIn.focus(); return; }
+  const when = new Date().toLocaleString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  resBox.innerHTML = `<div class="rhead">Логарифмы в кружках</div><div class="rname">${esc(nm)}</div>
+    <div class="rlv">${[1, 2, 3].map(l => `<div class="${l === S.level ? 'cur' : ''}"><span>Уровень ${l}</span><b>${S.bestBy[l] || 0}</b><span>рекорд</span></div>`).join('')}</div>
+    <div class="rmeta">Решено всего: ${S.solved} · ${when}</div>
+    <p class="rnote">Сделай скриншот этого окна и отправь учителю.</p>`;
+  resBox.hidden = false;
 });
 
 newTask();
+</script>
+<script>
+window.refreshRate = function (r) {
+  var v = null; try { v = localStorage.getItem('rate-' + r.dataset.page); } catch (e) {}
+  r.querySelector('.rb').hidden = !!v; r.querySelector('.rt').hidden = !v;
+};
+document.querySelectorAll('.rate').forEach(function (r) {
+  window.refreshRate(r);
+  r.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-v]'); if (!b) return;
+    var pg = r.dataset.page, val = b.dataset.v, p = {}; p[pg] = val;
+    try { localStorage.setItem('rate-' + pg, val); } catch (err) {}
+    if (window.ym) { ym(114854524, 'reachGoal', val + '_' + pg); ym(114854524, 'params', { rating: p }); }
+    window.refreshRate(r);
+  });
+});
 </script>
 </body>
 </html>

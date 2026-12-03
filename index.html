@@ -37,13 +37,13 @@ nav a:hover,nav a:focus-visible{background:var(--soft)}
 .hero-text .lead{margin:0}
 .hero-main{flex:1 1 420px}
 .hero-text .chips{flex:0 1 auto}
-.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin-bottom:clamp(28px,4vw,48px)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-bottom:clamp(28px,4vw,48px)}
 .fcard{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
 .fcard:hover,.fcard:focus-visible{border-color:var(--pen);transform:translateY(-2px)}
 .fcard .info{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px}
 .fcard h3{font-size:22px}
 .fcard p{margin:0;color:var(--mute);font-size:15px}
-.pv{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.18em;row-gap:.5em;min-height:150px;padding:22px 16px;font-size:clamp(16px,4.4vw,24px);font-weight:700;color:light-dark(#1d3474,#cfdbff);background-color:light-dark(#f7f9fc,#121827);background-image:linear-gradient(light-dark(#dfe6f1,#1d2538) 1px,transparent 1px),linear-gradient(90deg,light-dark(#dfe6f1,#1d2538) 1px,transparent 1px);background-size:22px 22px;border-bottom:1px solid var(--line)}
+.pv{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.18em;row-gap:.5em;min-height:160px;padding:22px 12px;font-size:clamp(16px,1.75vw,22px);font-weight:700;color:light-dark(#1d3474,#cfdbff);background-color:light-dark(#f7f9fc,#121827);background-image:linear-gradient(light-dark(#dfe6f1,#1d2538) 1px,transparent 1px),linear-gradient(90deg,light-dark(#dfe6f1,#1d2538) 1px,transparent 1px);background-size:22px 22px;border-bottom:1px solid var(--line)}
 .pv i{font-weight:700}
 .pv sup{font-size:.6em;align-self:flex-start;margin-top:-.1em}
 .pv .op{padding:0 .12em}
@@ -123,6 +123,27 @@ footer{border-top:1px solid var(--line);padding-block:24px;color:var(--mute);fon
 .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:pen 2.4s ease-out .3s forwards}
 @keyframes pen{to{stroke-dashoffset:0}}
 </style>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114854524', 'ym');
+
+    ym(114854524, 'init', {ssr:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true, trackHash:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114854524" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<style>
+.rate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 18px;border:1.5px solid var(--line);border-radius:14px;background:var(--card,var(--paper));color:var(--ink)}
+.rate .rq{margin:0;font-weight:700;font-size:17px}
+.rate .rb{display:flex;gap:8px;flex-wrap:wrap}
+.rate button{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.rate button:hover{border-color:var(--ink)}
+.rate .rt{margin:0;font-weight:700}
+</style>
 </head>
 <body>
 <header>
@@ -169,6 +190,11 @@ footer{border-top:1px solid var(--line);padding-block:24px;color:var(--mute);fon
         <div class="board sticky" id="t-fig"><svg id="t-svg" viewBox="0 0 640 480" role="img" aria-label="График функции y = f(x)"></svg></div>
         <div id="t-body"></div>
       </div>
+<section class="rate" id="t-rate" style="margin-top:28px" data-page="graph" aria-label="Оценка">
+  <p class="rq">Тебе понравился тренажёр?</p>
+  <div class="rb"><button type="button" data-v="like">👍 Понравилось</button><button type="button" data-v="dislike">👎 Не понравилось</button></div>
+  <p class="rt" hidden>Спасибо за оценку!</p>
+</section>
     </div>
   </div>
 </section>
@@ -216,7 +242,12 @@ footer{border-top:1px solid var(--line);padding-block:24px;color:var(--mute);fon
 </section>
 </main>
 
-<footer><div class="wrap">Математика с @natematica — тренажёры и задания для учеников 5–11 классов и студентов колледжа. Вопросы по заданиям — на занятии или в сообщениях.</div></footer>
+<footer><div class="wrap"><section class="rate" style="margin-bottom:16px" data-page="site" aria-label="Оценка">
+  <p class="rq">Тебе нравится сайт?</p>
+  <div class="rb"><button type="button" data-v="like">👍 Понравилось</button><button type="button" data-v="dislike">👎 Не понравилось</button></div>
+  <p class="rt" hidden>Спасибо за оценку!</p>
+</section>
+Математика с @natematica — тренажёры и задания для учеников 5–11 классов и студентов колледжа. Вопросы по заданиям — на занятии или в сообщениях.</div></footer>
 
 <script>
 {
@@ -296,7 +327,7 @@ function renderList(){const all=ITEMS.filter(i=>level==="all"||i.lv.includes(lev
 chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;level=b.dataset.k;try{localStorage.setItem("mt-level",level)}catch(e){}renderChips();renderList()});
 let T=null,st=null;const body=document.getElementById("t-body");
 function startTrainer(id){T=TRAINERS[id];st={i:0,ans:[]};document.getElementById("t-title").textContent=T.title;document.getElementById("t-lead").textContent=T.lead;
- document.getElementById("t-fig").style.display=T.fig?"":"none";document.getElementById("t-grid").classList.toggle("nofig",!T.fig);renderQ()}
+ document.getElementById("t-fig").style.display=T.fig?"":"none";document.getElementById("t-grid").classList.toggle("nofig",!T.fig);const tr=document.getElementById("t-rate");tr.dataset.page=id;if(window.refreshRate)refreshRate(tr);renderQ()}
 function renderQ(){const [q,opts]=T.qs[st.i],n=T.qs.length,[qt,qf]=q.split("|");
  body.innerHTML=`<div class="meta"><span>Вопрос ${st.i+1} из ${n}</span><span>Верно: ${st.ans.filter(Boolean).length}</span></div><div class="bar"><span style="width:${st.i/n*100}%"></span></div>
  <p class="q">${qf?qt+"<br><span class=\"formula\">"+qf+"</span>":qt}</p><div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o}</span></button>`).join("")}</div><div class="fb" id="fb"></div><div class="row" id="nx"></div>`}
@@ -315,6 +346,22 @@ function route(){const h=location.hash.slice(1)||"home";document.querySelectorAl
  window.scrollTo(0,0)}
 renderChips();renderList();route();window.addEventListener("hashchange",route);
 }
+</script>
+<script>
+window.refreshRate = function (r) {
+  var v = null; try { v = localStorage.getItem('rate-' + r.dataset.page); } catch (e) {}
+  r.querySelector('.rb').hidden = !!v; r.querySelector('.rt').hidden = !v;
+};
+document.querySelectorAll('.rate').forEach(function (r) {
+  window.refreshRate(r);
+  r.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-v]'); if (!b) return;
+    var pg = r.dataset.page, val = b.dataset.v, p = {}; p[pg] = val;
+    try { localStorage.setItem('rate-' + pg, val); } catch (err) {}
+    if (window.ym) { ym(114854524, 'reachGoal', val + '_' + pg); ym(114854524, 'params', { rating: p }); }
+    window.refreshRate(r);
+  });
+});
 </script>
 </body>
 </html>
